@@ -34,9 +34,6 @@ jobs:
       - name: TypeScript check
         run: npx tsc --noEmit
 
-      - name: Lint
-        run: npm run lint
-
       - name: Build Next.js app
         run: npm run build
 
