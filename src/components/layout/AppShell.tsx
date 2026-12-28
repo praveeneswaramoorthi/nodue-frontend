@@ -83,7 +83,7 @@ export default function AppShell({
         className="relative flex min-h-screen w-full overflow-x-clip text-white"
         style={{
           background:
-            "radial-gradient(circle at 8% 8%, rgba(180, 83, 42, 0.42) 0%, transparent 40%), radial-gradient(circle at 92% 20%, rgba(31, 95, 115, 0.45) 0%, transparent 42%), radial-gradient(circle at 25% 88%, rgba(16, 62, 74, 0.52) 0%, transparent 46%), radial-gradient(circle at 82% 85%, rgba(30, 58, 52, 0.48) 0%, transparent 44%), #0a1015",
+            "radial-gradient(ellipse 90% 45% at 25% 0%, rgba(168, 72, 34, 0.72) 0%, transparent 65%), radial-gradient(ellipse 75% 40% at 85% 12%, rgba(124, 92, 56, 0.45) 0%, transparent 60%), radial-gradient(ellipse 85% 50% at 20% 55%, rgba(44, 78, 56, 0.58) 0%, transparent 65%), radial-gradient(ellipse 90% 55% at 75% 88%, rgba(16, 62, 74, 0.78) 0%, transparent 68%), #0c1418",
           backgroundAttachment: "fixed",
         }}
       >
@@ -97,13 +97,15 @@ export default function AppShell({
 
         {/* Frosted Glass Left Sidebar */}
         <aside
-          className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[256px] shrink-0 flex flex-col border-r border-white/15 bg-black/25 transition-transform duration-200 ${
+          className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[256px] shrink-0 flex flex-col border-r border-white/12 transition-transform duration-200 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
           style={{
-            backdropFilter: "blur(18px) saturate(140%)",
-            WebkitBackdropFilter: "blur(18px) saturate(140%)",
-            boxShadow: "4px 0 32px rgba(0, 0, 0, 0.35), inset -1px 0 0 rgba(255, 255, 255, 0.12)",
+            background:
+              "linear-gradient(180deg, rgba(118, 48, 28, 0.36) 0%, rgba(42, 48, 36, 0.34) 48%, rgba(16, 46, 54, 0.42) 100%)",
+            backdropFilter: "blur(20px) saturate(150%)",
+            WebkitBackdropFilter: "blur(20px) saturate(150%)",
+            boxShadow: "4px 0 32px rgba(0, 0, 0, 0.25), inset -1px 0 0 rgba(255, 255, 255, 0.1)",
           }}
           aria-label="Primary navigation"
         >
@@ -209,12 +211,14 @@ export default function AppShell({
           {/* Floating Frosted Glass Top Navbar */}
           <div className="sticky top-0 z-20 px-4 sm:px-6 lg:px-8 pt-4">
             <header
-              className="h-14 rounded-2xl bg-white/10 border border-white/15 px-4 sm:px-5 flex items-center justify-between gap-3"
+              className="h-14 rounded-2xl border border-white/12 px-4 sm:px-5 flex items-center justify-between gap-3"
               style={{
-                backdropFilter: "blur(16px) saturate(140%)",
-                WebkitBackdropFilter: "blur(16px) saturate(140%)",
+                background:
+                  "linear-gradient(90deg, rgba(118, 52, 30, 0.28) 0%, rgba(36, 56, 52, 0.26) 100%)",
+                backdropFilter: "blur(18px) saturate(150%)",
+                WebkitBackdropFilter: "blur(18px) saturate(150%)",
                 boxShadow:
-                  "0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
+                  "0 10px 30px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
               }}
             >
               {/* Left Breadcrumbs */}

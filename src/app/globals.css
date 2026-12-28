@@ -6,15 +6,19 @@
    DARK TRANSLUCENT LIQUID GLASS (Apple Music / iOS 26 Style)
    ═══════════════════════════════════════════════════════════════ */
 .nd-card, .nd-stat, .nd-table-card, .admin-stat-card, .admin-table-card {
-  background: rgba(0, 0, 0, 0.25) !important;
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  border-radius: 24px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  ) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 26px;
   box-shadow:
-    0 16px 40px -12px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
-  color: rgba(255, 255, 255, 0.92);
+    0 20px 50px -16px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .nd-btn {
