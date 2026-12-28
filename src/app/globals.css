@@ -1285,6 +1285,49 @@ html, body {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   LOW-END DEVICE & BATTERY PERFORMANCE OPTIMIZATIONS
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Lighter blur radius on mobile GPUs keeps scrolling silky at 60fps */
+  .nd-card,
+  .nd-stat,
+  .nd-table-card,
+  .admin-stat-card,
+  .admin-table-card {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  .nd-table tbody tr,
+  .admin-table tbody tr {
+    content-visibility: auto;
+    contain-intrinsic-size: 56px;
+  }
+}
+
+@media (hover: none) {
+  /* Avoid sticky hover repaints on touchscreens */
+  .nd-table tbody tr:hover,
+  .admin-table tbody tr:hover {
+    background: transparent !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .nd-card,
+  .nd-stat,
+  .nd-table-card,
+  .admin-stat-card,
+  .admin-table-card,
+  .admin-modal,
+  .nd-modal {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(18, 28, 34, 0.94) !important;
+  }
+}
+
 
 /* Staff row kebab (⋮) action menu (fixed-position dropdown) */
 .admin-staff-kebab {
