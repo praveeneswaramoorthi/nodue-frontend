@@ -28,21 +28,35 @@ export function getRoleHome(role?: string | null): string {
 interface ProtectedRouteProps {
   children: React.ReactNode;
   allowedRoles?: Role[];
+  allowStaffProfile?: boolean;
 }
 
-export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+export function ProtectedRoute({
+  children,
+  allowedRoles,
+  allowStaffProfile = false,
+}: ProtectedRouteProps) {
   const { user, loading, isAuthenticated } = useAuth();
   const router = useRouter();
+
+  const isAuthorized = Boolean(
+    user &&
+      (!allowedRoles ||
+        allowedRoles.includes(user.role) ||
+        (allowStaffProfile &&
+          (user.role === "ADVISOR" || user.role === "HOD") &&
+          Boolean(user.staffProfile)))
+  );
 
   useEffect(() => {
     if (!loading) {
       if (!isAuthenticated || !user) {
         router.replace("/login");
-      } else if (allowedRoles && !allowedRoles.includes(user.role)) {
+      } else if (!isAuthorized) {
         router.replace(getRoleHome(user.role));
       }
     }
-  }, [loading, isAuthenticated, user, allowedRoles, router]);
+  }, [loading, isAuthenticated, user, isAuthorized, router]);
 
   if (loading) {
     return (
@@ -65,11 +79,11 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
             gap: 14,
             padding: "28px 36px",
             borderRadius: 24,
-            background: "rgba(0, 0, 0, 0.28)",
+            background: "rgba(12, 18, 24, 0.72)",
             border: "1px solid rgba(255, 255, 255, 0.14)",
-            backdropFilter: "saturate(180%) blur(32px)",
-            WebkitBackdropFilter: "saturate(180%) blur(32px)",
-            boxShadow: "0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            boxShadow: "0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
           }}
         >
           <Loader2 className="animate-spin" style={{ width: 28, height: 28, color: "#7dd3fc" }} />
@@ -85,7 +99,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     return null;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
+  if (!isAuthorized) {
     return (
       <div
         style={{
@@ -106,11 +120,11 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
             gap: 14,
             padding: "28px 36px",
             borderRadius: 24,
-            background: "rgba(0, 0, 0, 0.28)",
+            background: "rgba(12, 18, 24, 0.72)",
             border: "1px solid rgba(255, 255, 255, 0.14)",
-            backdropFilter: "saturate(180%) blur(32px)",
-            WebkitBackdropFilter: "saturate(180%) blur(32px)",
-            boxShadow: "0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            boxShadow: "0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
           }}
         >
           <Loader2 className="animate-spin" style={{ width: 28, height: 28, color: "#7dd3fc" }} />

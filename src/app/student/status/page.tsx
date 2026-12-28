@@ -21,9 +21,25 @@ function StageRow({
   stateLabel?: string;
 }) {
   const Icon = state === "complete" ? CheckCircle2 : state === "blocked" ? XCircle : state === "in-progress" ? Clock : CircleDashed;
-  const color = state === "complete" ? "#16a34a" : state === "blocked" ? "#dc2626" : state === "in-progress" ? "#d97706" : "#94a3b8";
+  const color = state === "complete" ? "#6ee7b7" : state === "blocked" ? "#fca5a5" : state === "in-progress" ? "#fcd34d" : "rgba(255, 255, 255, 0.55)";
+  const bg =
+    state === "not-started"
+      ? "rgba(255, 255, 255, 0.08)"
+      : state === "complete"
+        ? "rgba(16, 185, 129, 0.16)"
+        : state === "blocked"
+          ? "rgba(239, 68, 68, 0.16)"
+          : "rgba(245, 158, 11, 0.16)";
+  const border =
+    state === "not-started"
+      ? "rgba(255, 255, 255, 0.14)"
+      : state === "complete"
+        ? "rgba(52, 211, 153, 0.32)"
+        : state === "blocked"
+          ? "rgba(248, 113, 113, 0.32)"
+          : "rgba(251, 191, 36, 0.32)";
   return (
-    <div style={{ display: "flex", gap: 14, padding: "14px 0", borderBottom: "1px solid #f1f5f9" }}>
+    <div style={{ display: "flex", gap: 14, padding: "14px 0", borderBottom: "1px solid rgba(255, 255, 255, 0.09)" }}>
       <span
         style={{
           width: 34,
@@ -33,14 +49,8 @@ function StageRow({
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
-          background:
-            state === "not-started"
-              ? "#f1f5f9"
-              : state === "complete"
-                ? "#dcfce7"
-                : state === "blocked"
-                  ? "#fee2e2"
-                  : "#fef3c7",
+          background: bg,
+          border: `1px solid ${border}`,
           color,
         }}
       >
@@ -48,10 +58,10 @@ function StageRow({
       </span>
       <div style={{ flex: 1 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "#94a3b8" }}>STEP {index}</span>
-          <span style={{ fontSize: 14.5, fontWeight: 600, color: "#0f172a" }}>{title}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: "rgba(255, 255, 255, 0.45)" }}>STEP {index}</span>
+          <span style={{ fontSize: 14.5, fontWeight: 600, color: "#ffffff" }}>{title}</span>
         </div>
-        <p style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>{desc}</p>
+        <p style={{ fontSize: 13, color: "rgba(255, 255, 255, 0.62)", marginTop: 2 }}>{desc}</p>
       </div>
       <span style={{ flexShrink: 0, alignSelf: "center" }}>
         <Badge

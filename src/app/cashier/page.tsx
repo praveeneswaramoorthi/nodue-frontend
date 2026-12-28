@@ -203,26 +203,34 @@ export default function CashierDashboardPage() {
       )}
 
       {/* ─── QUICK STUDENT CLEARANCE WIDGET ─── */}
-      <div className="nd-card" style={{ marginBottom: 20, padding: 20, background: "linear-gradient(to right, #eff6ff, #f8fafc)", border: "1px solid #bfdbfe" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: "#2563eb", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
+      <div
+        className="nd-card"
+        style={{
+          marginBottom: 20,
+          padding: 20,
+          background: "linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(255, 255, 255, 0.05))",
+          border: "1px solid rgba(125, 211, 252, 0.28)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+          <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(56, 189, 248, 0.2)", border: "1px solid rgba(125, 211, 252, 0.35)", display: "flex", alignItems: "center", justifyContent: "center", color: "#7dd3fc", flexShrink: 0 }}>
             <Zap style={{ width: 18, height: 18 }} />
           </div>
           <div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "#1e3a8a" }}>Quick Counter Fee Clearance</h3>
-            <p style={{ fontSize: 12, color: "#64748b", margin: "2px 0 0 0" }}>Enter Student Roll No or Register No for instant one-click fee approval</p>
+            <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "#ffffff" }}>Quick Counter Fee Clearance</h3>
+            <p style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.62)", margin: "2px 0 0 0" }}>Enter Student Roll No or Register No for instant one-click fee approval</p>
           </div>
         </div>
 
         <div style={{ position: "relative", maxWidth: 600 }}>
           <div className="nd-search-wrap" style={{ width: "100%" }}>
-            <Search className="nd-search-icon" style={{ width: 18, height: 18 }} />
+            <Search className="nd-search-icon" style={{ width: 18, height: 18, color: "rgba(255, 255, 255, 0.55)" }} />
             <input
               className="nd-input nd-search-input"
               placeholder="Type Register No (e.g. 732923AMR037) or Roll No…"
               value={quickQuery}
               onChange={(e) => setQuickQuery(e.target.value)}
-              style={{ fontSize: 14, padding: "10px 14px 10px 38px", background: "#fff", borderColor: "#93c5fd" }}
+              style={{ fontSize: 14, padding: "10px 14px 10px 38px" }}
               aria-label="Quick counter fee clearance"
             />
           </div>
@@ -234,25 +242,24 @@ export default function CashierDashboardPage() {
             {searchingQuick ? (
               <TableSkeleton rows={2} cols={4} />
             ) : quickResults.length > 0 ? (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>
                 {quickResults.map((st) => (
                   <div
                     key={st.id}
                     style={{
-                      background: "#fff",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: 10,
+                      background: "rgba(255, 255, 255, 0.08)",
+                      border: "1px solid rgba(255, 255, 255, 0.14)",
+                      borderRadius: 14,
                       padding: 14,
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "space-between",
                       gap: 12,
-                      boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
                     }}
                   >
                     <div>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <span className="nd-code" style={{ fontWeight: 700, color: "#1e40af", fontSize: 13 }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                        <span className="nd-code" style={{ fontWeight: 700, fontSize: 13 }}>
                           {st.registerNumber}
                         </span>
                         {st.verified ? (
@@ -261,15 +268,15 @@ export default function CashierDashboardPage() {
                           <Badge tone="warning">Pending</Badge>
                         )}
                       </div>
-                      <div style={{ fontSize: 15, fontWeight: 600, marginTop: 6 }}>{st.studentName}</div>
-                      <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                        Roll No: <strong>{st.rollNumber || "N/A"}</strong> · {st.department?.code} ({st.classroom?.name || "Class"})
+                      <div style={{ fontSize: 15, fontWeight: 600, marginTop: 6, color: "#ffffff" }}>{st.studentName}</div>
+                      <div style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.62)", marginTop: 2 }}>
+                        Roll No: <strong style={{ color: "rgba(255, 255, 255, 0.9)" }}>{st.rollNumber || "N/A"}</strong> · {st.department?.code} ({st.classroom?.name || "Class"})
                       </div>
                     </div>
 
                     <div style={{ display: "flex", justifyContent: "flex-end" }}>
                       {st.verified ? (
-                        <div style={{ display: "flex", alignItems: "center", gap: 4, color: "#16a34a", fontSize: 13, fontWeight: 500 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 4, color: "#6ee7b7", fontSize: 13, fontWeight: 500 }}>
                           <CheckCircle2 style={{ width: 16, height: 16 }} />
                           Cleared
                         </div>
@@ -289,7 +296,7 @@ export default function CashierDashboardPage() {
                 ))}
               </div>
             ) : (
-              <div style={{ padding: "10px 14px", background: "#fff", borderRadius: 8, fontSize: 13, color: "#64748b", border: "1px solid #e2e8f0" }}>
+              <div style={{ padding: "10px 14px", background: "rgba(255, 255, 255, 0.08)", borderRadius: 12, fontSize: 13, color: "rgba(255, 255, 255, 0.65)", border: "1px solid rgba(255, 255, 255, 0.14)" }}>
                 No student found matching &quot;{quickQuery}&quot;.
               </div>
             )}
@@ -323,13 +330,13 @@ export default function CashierDashboardPage() {
           label="Fee Clearance Rate"
           value={`${verifiedPercent}%`}
           sub={`${stats.verifiedFees} of ${stats.totalStudents} students verified`}
-          icon={<CheckCircle2 style={{ width: 18, height: 18, color: "var(--nd-success, #16a34a)" }} />}
+          icon={<CheckCircle2 style={{ width: 18, height: 18, color: "#6ee7b7" }} />}
         />
         <StatCard
           label="Pending Verification"
           value={stats.pendingFees.toLocaleString()}
           sub={stats.pendingFees > 0 ? "Awaiting cashier / fee clearance" : "All cleared"}
-          icon={<Clock style={{ width: 18, height: 18, color: stats.pendingFees > 0 ? "var(--nd-warning, #d97706)" : undefined }} />}
+          icon={<Clock style={{ width: 18, height: 18, color: stats.pendingFees > 0 ? "#fcd34d" : undefined }} />}
         />
       </div>
 
@@ -347,10 +354,10 @@ export default function CashierDashboardPage() {
                   justifyContent: "space-between",
                   gap: 12,
                   padding: "12px 14px",
-                  border: "1px solid var(--nd-border, #e2e8f0)",
-                  borderRadius: 10,
+                  border: "1px solid rgba(255, 255, 255, 0.14)",
+                  borderRadius: 14,
                   textDecoration: "none",
-                  background: "#fff",
+                  background: "rgba(255, 255, 255, 0.08)",
                   transition: "background 0.15s ease",
                 }}
               >
@@ -363,23 +370,23 @@ export default function CashierDashboardPage() {
                     <div className="nd-cell-secondary" style={{ fontSize: 12 }}>Filter and review class rosters</div>
                   </span>
                 </span>
-                <ChevronRight style={{ width: 16, height: 16, color: "var(--nd-muted)" }} />
+                <ChevronRight style={{ width: 16, height: 16, color: "rgba(255, 255, 255, 0.45)" }} />
               </Link>
             </div>
           </Card>
 
           <Card title="Cashier Authorization" description="Scope & approval rules.">
-            <div style={{ fontSize: 13, color: "var(--nd-muted)", display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ fontSize: 13, color: "rgba(255, 255, 255, 0.68)", display: "flex", flexDirection: "column", gap: 10 }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                <ShieldCheck style={{ width: 16, height: 16, color: "var(--nd-blue)", flexShrink: 0, marginTop: 2 }} />
+                <ShieldCheck style={{ width: 16, height: 16, color: "#7dd3fc", flexShrink: 0, marginTop: 2 }} />
                 <span>
-                  <strong>College-wide Authority:</strong> You can approve student fee clearances across <em>all departments and batches</em>.
+                  <strong style={{ color: "#ffffff" }}>College-wide Authority:</strong> You can approve student fee clearances across <em>all departments and batches</em>.
                 </span>
               </div>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                <CheckCircle2 style={{ width: 16, height: 16, color: "var(--nd-success)", flexShrink: 0, marginTop: 2 }} />
+                <CheckCircle2 style={{ width: 16, height: 16, color: "#6ee7b7", flexShrink: 0, marginTop: 2 }} />
                 <span>
-                  <strong>Instant Clearance:</strong> When you approve a student&apos;s fee, their No-Due fee verification is instantly marked <strong>Verified</strong>.
+                  <strong style={{ color: "#ffffff" }}>Instant Clearance:</strong> When you approve a student&apos;s fee, their No-Due fee verification is instantly marked <strong style={{ color: "#6ee7b7" }}>Verified</strong>.
                 </span>
               </div>
             </div>
@@ -401,7 +408,7 @@ export default function CashierDashboardPage() {
                   style={{
                     background: "none",
                     border: "none",
-                    color: "var(--nd-text-secondary, #64748b)",
+                    color: "rgba(255, 255, 255, 0.6)",
                     fontSize: 12,
                     cursor: "pointer",
                   }}
@@ -412,7 +419,7 @@ export default function CashierDashboardPage() {
             }
           >
             {recentClearances.length === 0 ? (
-              <div style={{ fontSize: 13, color: "var(--nd-text-secondary, #64748b)", padding: "12px 0" }}>
+              <div style={{ fontSize: 13, color: "rgba(255, 255, 255, 0.6)", padding: "12px 0" }}>
                 No recent fee approvals in this session yet.
               </div>
             ) : (
@@ -424,16 +431,17 @@ export default function CashierDashboardPage() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      padding: "8px 10px",
-                      borderRadius: 8,
-                      border: "1px solid var(--nd-border, #e2e8f0)",
-                      background: "#fff",
+                      gap: 10,
+                      padding: "10px 12px",
+                      borderRadius: 12,
+                      border: "1px solid rgba(255, 255, 255, 0.14)",
+                      background: "rgba(255, 255, 255, 0.08)",
                       fontSize: 13,
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 600 }}>{item.student.studentName}</div>
-                      <div style={{ fontSize: 11, color: "var(--nd-text-secondary, #64748b)" }}>
+                      <div style={{ fontWeight: 600, color: "#ffffff" }}>{item.student.studentName}</div>
+                      <div style={{ fontSize: 11, color: "rgba(255, 255, 255, 0.6)" }}>
                         {item.student.registerNumber} · {item.student.classroom?.name}
                       </div>
                     </div>
@@ -480,15 +488,17 @@ export default function CashierDashboardPage() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: 10,
                     padding: "12px 14px",
-                    borderRadius: 8,
-                    border: "1px solid var(--nd-border, #e2e8f0)",
-                    background: "#fafafa",
+                    borderRadius: 14,
+                    border: "1px solid rgba(255, 255, 255, 0.14)",
+                    background: "rgba(255, 255, 255, 0.06)",
                   }}
                 >
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ fontWeight: 600, fontSize: 14 }}>{c.name}</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <span style={{ fontWeight: 600, fontSize: 14, color: "#ffffff" }}>{c.name}</span>
                       <Badge tone="info">{c.department.code}</Badge>
                     </div>
                     <div className="nd-cell-secondary" style={{ fontSize: 12, marginTop: 2 }}>

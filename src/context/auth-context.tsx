@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { User } from "../types/auth";
-import { apiClient } from "../lib/api";
+import { apiClient, clearApiCache } from "../lib/api";
 import { useRouter } from "next/navigation";
 import { getRoleHome } from "../components/auth/ProtectedRoute";
 import { setSessionCookie, clearSessionCookie } from "../lib/session-cookie";
@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (res.success && res.data.user) {
         // Keep the frontend-domain session cookie in sync so Next.js
         // middleware can read the role without needing the HttpOnly JWT.
-        setSessionCookie(res.data.user.role);
+        setSessionCookie(res.data.user.role, Boolean(res.data.user.staffProfile));
         setUser(res.data.user);
       } else {
         clearSessionCookie();
@@ -48,6 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       clearSessionCookie();
+      clearApiCache();
       setUser(null);
     } finally {
       setLoading(false);
@@ -86,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         // Set the frontend-domain session cookie immediately so the
         // Next.js middleware sees the role on the very first navigation.
-        setSessionCookie(res.data.user.role);
+        setSessionCookie(res.data.user.role, Boolean(res.data.user.staffProfile));
         setUser(res.data.user);
         setLoading(false);
         router.replace(getRoleHome(res.data.user.role));
@@ -108,6 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem("nd_refresh_token");
       }
       clearSessionCookie();
+      clearApiCache();
       setUser(null);
       setLoading(false);
       router.replace("/login");

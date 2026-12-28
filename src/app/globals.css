@@ -2,23 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Dark color scheme + sleek glass scrollbars (removes bright Windows white bars) */
+html {
+  color-scheme: dark;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+*::-webkit-scrollbar-corner,
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.nd-sidebar-scroll {
+  scrollbar-width: none;
+}
+
+.nd-sidebar-scroll:hover {
+  scrollbar-width: thin;
+}
+
+.nd-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.nd-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+.nd-sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 /* ═══════════════════════════════════════════════════════════════
    DARK TRANSLUCENT LIQUID GLASS (Apple Music / iOS 26 Style)
    ═══════════════════════════════════════════════════════════════ */
 .nd-card, .nd-stat, .nd-table-card, .admin-stat-card, .admin-table-card {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(255, 255, 255, 0.04) 100%
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.042) 100%
   ) !important;
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 26px;
   box-shadow:
-    0 20px 50px -16px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    0 14px 36px -14px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
   color: rgba(255, 255, 255, 0.94);
+}
+/* Skip painting offscreen table rows for fast scrolling on large lists */
+.nd-table tbody tr,
+.admin-table tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: 56px;
 }
 
 .nd-btn {
@@ -200,8 +261,6 @@ input:-webkit-autofill:active {
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
   border-radius: 12px !important;
   color: #ffffff !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 .admin-search-input::placeholder,
 .admin-form-input::placeholder {
@@ -272,7 +331,6 @@ input:-webkit-autofill:active {
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   border-radius: 12px !important;
   color: #ffffff !important;
-  backdrop-filter: blur(14px);
 }
 .admin-btn-primary:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.26) !important;
@@ -286,7 +344,6 @@ input:-webkit-autofill:active {
 .admin-btn-sm {
   background: rgba(255, 255, 255, 0.08) !important;
   border-radius: 10px !important;
-  backdrop-filter: blur(10px);
 }
 .admin-btn-sm--danger {
   background: rgba(239, 68, 68, 0.16) !important;
@@ -307,10 +364,10 @@ input:-webkit-autofill:active {
   color: #bae6fd !important;
 }
 .admin-modal {
-  background: rgba(12, 18, 24, 0.85) !important;
+  background: rgba(12, 18, 24, 0.9) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  backdrop-filter: saturate(180%) blur(36px) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(36px) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
   color: rgba(255, 255, 255, 0.92) !important;
 }
 .admin-staff-classroom-icon {
@@ -617,8 +674,8 @@ body {
 }
 .nd-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
 .nd-table-scroll::-webkit-scrollbar, .admin-table-card::-webkit-scrollbar { height: 6px; }
-.nd-table-scroll::-webkit-scrollbar-thumb, .admin-table-card::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-.nd-table-scroll::-webkit-scrollbar-track, .admin-table-card::-webkit-scrollbar-track { background: #f8fafc; }
+.nd-table-scroll::-webkit-scrollbar-thumb, .admin-table-card::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+.nd-table-scroll::-webkit-scrollbar-track, .admin-table-card::-webkit-scrollbar-track { background: transparent; }
 .nd-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
 .nd-table thead tr { background: #f8fafc; border-bottom: 1px solid var(--nd-border); }
 .nd-table th {
@@ -661,15 +718,16 @@ body {
   display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
 }
 .nd-modal {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: var(--nd-radius-lg); box-shadow: var(--nd-shadow-lg);
+  background: rgba(12, 18, 24, 0.9);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--nd-radius-lg); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+  color: rgba(255, 255, 255, 0.92);
 }
 .nd-modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 0; }
-.nd-modal-title { font-size: 17px; font-weight: 600; color: var(--nd-navy); }
-.nd-modal-desc { font-size: 13.5px; color: var(--nd-muted); margin-top: 3px; }
+.nd-modal-title { font-size: 17px; font-weight: 600; color: #ffffff; }
+.nd-modal-desc { font-size: 13.5px; color: rgba(255, 255, 255, 0.62); margin-top: 3px; }
 .nd-modal-body { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
 .nd-modal-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 0 22px 22px; }
 .nd-pre {

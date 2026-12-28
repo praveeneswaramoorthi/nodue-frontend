@@ -159,12 +159,12 @@ export default function HodDepartmentPage() {
                 justifyContent: "space-between",
                 gap: 12,
                 padding: "12px 14px",
-                border: "1px solid #e2e8f0",
-                borderRadius: 10,
-                background: "#f8fafc",
+                border: "1px solid rgba(255, 255, 255, 0.12)",
+                borderRadius: 12,
+                background: "rgba(255, 255, 255, 0.06)",
               }}
             >
-              <span style={{ fontSize: 15, fontWeight: 600, color: "#0f172a" }}>{department.name}</span>
+              <span style={{ fontSize: 15, fontWeight: 600, color: "#ffffff" }}>{department.name}</span>
               <Button variant="secondary" size="sm" onClick={() => setIsEditing(true)}>
                 Edit name
               </Button>
@@ -182,8 +182,9 @@ export default function HodDepartmentPage() {
                 justifyContent: "space-between",
                 gap: 12,
                 padding: "12px 14px",
-                border: "1px solid #e2e8f0",
-                borderRadius: 10,
+                border: "1px solid rgba(255, 255, 255, 0.12)",
+                borderRadius: 12,
+                background: "rgba(255, 255, 255, 0.04)",
               }}
             >
               <div className="nd-user-cell">

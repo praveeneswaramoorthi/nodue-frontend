@@ -67,7 +67,12 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
     const routeRole = pathname.split("/")[1];
-    if (routeRole !== role!.toLowerCase()) {
+    const hasStaffProfile = request.cookies.get("nd_has_staff")?.value === "1";
+    const allowedDualStaff =
+      routeRole === "staff" &&
+      hasStaffProfile &&
+      (role === "ADVISOR" || role === "HOD");
+    if (routeRole !== role!.toLowerCase() && !allowedDualStaff) {
       return NextResponse.redirect(new URL(getRoleHome(role), request.url));
     }
   }

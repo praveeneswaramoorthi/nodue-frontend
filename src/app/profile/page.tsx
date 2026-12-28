@@ -72,7 +72,7 @@ function parseUserAgent(ua: string | null): { device: string; icon: "desktop" | 
 }
 
 function calculateStrength(pwd: string): { score: number; label: string; color: string } {
-  if (!pwd) return { score: 0, label: "", color: "#e2e8f0" };
+  if (!pwd) return { score: 0, label: "", color: "rgba(255, 255, 255, 0.16)" };
   let score = 0;
   if (pwd.length >= 6) score += 1;
   if (pwd.length >= 8) score += 1;
@@ -80,10 +80,10 @@ function calculateStrength(pwd: string): { score: number; label: string; color: 
   if (/[0-9]/.test(pwd)) score += 1;
   if (/[^A-Za-z0-9]/.test(pwd)) score += 1;
 
-  if (score <= 2) return { score, label: "Weak", color: "#ef4444" };
-  if (score <= 3) return { score, label: "Fair", color: "#f59e0b" };
-  if (score <= 4) return { score, label: "Good", color: "#3b82f6" };
-  return { score, label: "Strong", color: "#10b981" };
+  if (score <= 2) return { score, label: "Weak", color: "#f87171" };
+  if (score <= 3) return { score, label: "Fair", color: "#fbbf24" };
+  if (score <= 4) return { score, label: "Good", color: "#7dd3fc" };
+  return { score, label: "Strong", color: "#34d399" };
 }
 
 export default function ProfilePage() {
@@ -229,9 +229,11 @@ export default function ProfilePage() {
       <div
         style={{
           display: "flex",
-          borderBottom: "1px solid #e2e8f0",
+          borderBottom: "1px solid rgba(255, 255, 255, 0.12)",
           gap: 24,
           marginBottom: 20,
+          overflowX: "auto",
+          scrollbarWidth: "none",
         }}
       >
         <button
@@ -242,12 +244,13 @@ export default function ProfilePage() {
             gap: 8,
             padding: "10px 4px",
             border: "none",
-            borderBottom: activeTab === "overview" ? "2px solid #2563eb" : "2px solid transparent",
-            color: activeTab === "overview" ? "#2563eb" : "#64748b",
+            borderBottom: activeTab === "overview" ? "2px solid #7dd3fc" : "2px solid transparent",
+            color: activeTab === "overview" ? "#7dd3fc" : "rgba(255, 255, 255, 0.6)",
             fontWeight: activeTab === "overview" ? 600 : 500,
             background: "transparent",
             cursor: "pointer",
             fontSize: 14,
+            whiteSpace: "nowrap",
           }}
         >
           <UserRound style={{ width: 16, height: 16 }} />
@@ -262,12 +265,13 @@ export default function ProfilePage() {
             gap: 8,
             padding: "10px 4px",
             border: "none",
-            borderBottom: activeTab === "security" ? "2px solid #2563eb" : "2px solid transparent",
-            color: activeTab === "security" ? "#2563eb" : "#64748b",
+            borderBottom: activeTab === "security" ? "2px solid #7dd3fc" : "2px solid transparent",
+            color: activeTab === "security" ? "#7dd3fc" : "rgba(255, 255, 255, 0.6)",
             fontWeight: activeTab === "security" ? 600 : 500,
             background: "transparent",
             cursor: "pointer",
             fontSize: 14,
+            whiteSpace: "nowrap",
           }}
         >
           <KeyRound style={{ width: 16, height: 16 }} />
@@ -282,12 +286,13 @@ export default function ProfilePage() {
             gap: 8,
             padding: "10px 4px",
             border: "none",
-            borderBottom: activeTab === "sessions" ? "2px solid #2563eb" : "2px solid transparent",
-            color: activeTab === "sessions" ? "#2563eb" : "#64748b",
+            borderBottom: activeTab === "sessions" ? "2px solid #7dd3fc" : "2px solid transparent",
+            color: activeTab === "sessions" ? "#7dd3fc" : "rgba(255, 255, 255, 0.6)",
             fontWeight: activeTab === "sessions" ? 600 : 500,
             background: "transparent",
             cursor: "pointer",
             fontSize: 14,
+            whiteSpace: "nowrap",
           }}
         >
           <ShieldCheck style={{ width: 16, height: 16 }} />
@@ -401,9 +406,14 @@ export default function ProfilePage() {
             {passwordSuccess && (
               <div
                 className="nd-alert"
-                style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#166534", marginBottom: 16 }}
+                style={{
+                  background: "rgba(16, 185, 129, 0.16)",
+                  border: "1px solid rgba(52, 211, 153, 0.35)",
+                  color: "#a7f3d0",
+                  marginBottom: 16,
+                }}
               >
-                <CheckCircle2 style={{ width: 16, height: 16, flexShrink: 0, marginTop: 1, color: "#16a34a" }} />
+                <CheckCircle2 style={{ width: 16, height: 16, flexShrink: 0, marginTop: 1, color: "#6ee7b7" }} />
                 <span>{passwordSuccess}</span>
               </div>
             )}
@@ -429,7 +439,7 @@ export default function ProfilePage() {
                       transform: "translateY(-50%)",
                       width: 16,
                       height: 16,
-                      color: "#94a3b8",
+                      color: "rgba(255, 255, 255, 0.5)",
                     }}
                   />
                   <input
@@ -451,7 +461,7 @@ export default function ProfilePage() {
                       background: "transparent",
                       border: "none",
                       cursor: "pointer",
-                      color: "#94a3b8",
+                      color: "rgba(255, 255, 255, 0.55)",
                       padding: 0,
                     }}
                     aria-label={showCurrentPassword ? "Hide password" : "Show password"}
@@ -479,7 +489,7 @@ export default function ProfilePage() {
                       transform: "translateY(-50%)",
                       width: 16,
                       height: 16,
-                      color: "#94a3b8",
+                      color: "rgba(255, 255, 255, 0.5)",
                     }}
                   />
                   <input
@@ -501,7 +511,7 @@ export default function ProfilePage() {
                       background: "transparent",
                       border: "none",
                       cursor: "pointer",
-                      color: "#94a3b8",
+                      color: "rgba(255, 255, 255, 0.55)",
                       padding: 0,
                     }}
                     aria-label={showNewPassword ? "Hide password" : "Show password"}
@@ -513,10 +523,10 @@ export default function ProfilePage() {
                 {newPasswordValue && (
                   <div style={{ marginTop: 8 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                      <span style={{ fontSize: 12, color: "#64748b" }}>Strength</span>
+                      <span style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.62)" }}>Strength</span>
                       <span style={{ fontSize: 12, fontWeight: 600, color: strength.color }}>{strength.label}</span>
                     </div>
-                    <div style={{ height: 4, width: "100%", background: "#e2e8f0", borderRadius: 2, overflow: "hidden" }}>
+                    <div style={{ height: 4, width: "100%", background: "rgba(255, 255, 255, 0.12)", borderRadius: 2, overflow: "hidden" }}>
                       <div
                         style={{
                           height: "100%",
@@ -549,7 +559,7 @@ export default function ProfilePage() {
                       transform: "translateY(-50%)",
                       width: 16,
                       height: 16,
-                      color: "#94a3b8",
+                      color: "rgba(255, 255, 255, 0.5)",
                     }}
                   />
                   <input
@@ -573,9 +583,9 @@ export default function ProfilePage() {
                   type="checkbox"
                   id="keep-current-session"
                   {...register("keepCurrentSession")}
-                  style={{ width: 16, height: 16, accentColor: "#2563eb", cursor: "pointer" }}
+                  style={{ width: 16, height: 16, accentColor: "#7dd3fc", cursor: "pointer" }}
                 />
-                <label htmlFor="keep-current-session" style={{ fontSize: 13, color: "#334155", cursor: "pointer" }}>
+                <label htmlFor="keep-current-session" style={{ fontSize: 13, color: "rgba(255, 255, 255, 0.78)", cursor: "pointer" }}>
                   Stay signed in on this device (revokes all other active sessions)
                 </label>
               </div>
@@ -594,10 +604,10 @@ export default function ProfilePage() {
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
             <div>
-              <h2 style={{ fontSize: 16, fontWeight: 600, color: "#0f172a" }}>
+              <h2 style={{ fontSize: 16, fontWeight: 600, color: "#ffffff" }}>
                 Active Devices & Sessions ({sessions.length})
               </h2>
-              <p style={{ fontSize: 13, color: "#64748b" }}>
+              <p style={{ fontSize: 13, color: "rgba(255, 255, 255, 0.62)" }}>
                 Manage browsers and devices currently signed into your account.
               </p>
             </div>
@@ -643,9 +653,9 @@ export default function ProfilePage() {
                       alignItems: "center",
                       justifyContent: "space-between",
                       padding: "14px 18px",
-                      background: session.isCurrent ? "#f0fdf4" : "#ffffff",
-                      border: session.isCurrent ? "1px solid #86efac" : "1px solid #e2e8f0",
-                      borderRadius: 10,
+                      background: session.isCurrent ? "rgba(16, 185, 129, 0.12)" : "rgba(255, 255, 255, 0.06)",
+                      border: session.isCurrent ? "1px solid rgba(52, 211, 153, 0.35)" : "1px solid rgba(255, 255, 255, 0.14)",
+                      borderRadius: 16,
                       gap: 16,
                       flexWrap: "wrap",
                     }}
@@ -656,8 +666,9 @@ export default function ProfilePage() {
                           width: 40,
                           height: 40,
                           borderRadius: 10,
-                          background: session.isCurrent ? "#dcfce7" : "#f1f5f9",
-                          color: session.isCurrent ? "#15803d" : "#475569",
+                          background: session.isCurrent ? "rgba(16, 185, 129, 0.2)" : "rgba(255, 255, 255, 0.1)",
+                          border: session.isCurrent ? "1px solid rgba(52, 211, 153, 0.32)" : "1px solid rgba(255, 255, 255, 0.15)",
+                          color: session.isCurrent ? "#6ee7b7" : "rgba(255, 255, 255, 0.8)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -675,7 +686,7 @@ export default function ProfilePage() {
 
                       <div>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <span style={{ fontWeight: 600, fontSize: 14, color: "#0f172a" }}>
+                          <span style={{ fontWeight: 600, fontSize: 14, color: "#ffffff" }}>
                             {uaInfo.device}
                           </span>
                           {session.isCurrent && (
@@ -683,8 +694,8 @@ export default function ProfilePage() {
                           )}
                         </div>
 
-                        <div style={{ display: "flex", gap: 12, marginTop: 4, fontSize: 12.5, color: "#64748b", flexWrap: "wrap" }}>
-                          <span>IP: <code style={{ fontFamily: "monospace", color: "#334155" }}>{session.ipAddress || "127.0.0.1"}</code></span>
+                        <div style={{ display: "flex", gap: 12, marginTop: 4, fontSize: 12.5, color: "rgba(255, 255, 255, 0.62)", flexWrap: "wrap" }}>
+                          <span>IP: <code style={{ fontFamily: "monospace", color: "#bae6fd" }}>{session.ipAddress || "127.0.0.1"}</code></span>
                           <span>·</span>
                           <span>Signed in: {new Date(session.createdAt).toLocaleString()}</span>
                           <span>·</span>

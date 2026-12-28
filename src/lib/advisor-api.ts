@@ -531,6 +531,50 @@ export async function getAdvisorStudentStatus(studentId: string): Promise<Studen
   return res.data;
 }
 
+// ─── Student Subject Exclusions (Electives / Exemptions) ─────────────────────
+
+export interface AdvisorStudentSubject {
+  id: string;
+  code: string;
+  name: string;
+  credits: number;
+  semester: number;
+  staffNames: string[];
+  isExcluded: boolean;
+  exclusionReason: string | null;
+  excludedAt: string | null;
+  approvalStatus: "PENDING" | "APPROVED" | "REJECTED" | "EXCLUDED";
+}
+
+export async function getAdvisorStudentSubjects(
+  studentId: string
+): Promise<AdvisorStudentSubject[]> {
+  const res = await apiClient<{ success: boolean; data: AdvisorStudentSubject[] }>(
+    `/advisor/students/${studentId}/subjects`
+  );
+  return res.data;
+}
+
+export async function excludeAdvisorStudentSubject(
+  studentId: string,
+  subjectId: string,
+  reason?: string
+): Promise<void> {
+  await apiClient(`/advisor/students/${studentId}/subjects/${subjectId}/exclude`, {
+    method: "POST",
+    body: JSON.stringify({ reason: reason?.trim() || null }),
+  });
+}
+
+export async function restoreAdvisorStudentSubject(
+  studentId: string,
+  subjectId: string
+): Promise<void> {
+  await apiClient(`/advisor/students/${studentId}/subjects/${subjectId}/exclude`, {
+    method: "DELETE",
+  });
+}
+
 // ─── Departments ─────────────────────────────────────────────────────────────
 
 export interface AdvisorDepartmentOption {

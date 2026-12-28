@@ -22,11 +22,11 @@ export default function Loading() {
           gap: 14,
           padding: "28px 36px",
           borderRadius: 24,
-          background: "rgba(0, 0, 0, 0.28)",
+          background: "rgba(12, 18, 24, 0.72)",
           border: "1px solid rgba(255, 255, 255, 0.14)",
-          backdropFilter: "saturate(180%) blur(32px)",
-          WebkitBackdropFilter: "saturate(180%) blur(32px)",
-          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
+          backdropFilter: "blur(10px)",
+          WebkitBackdropFilter: "blur(10px)",
+          boxShadow: "0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
         }}
       >
         <Loader2 className="animate-spin" style={{ width: 28, height: 28, color: "#7dd3fc" }} />

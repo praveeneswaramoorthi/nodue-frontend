@@ -7,6 +7,7 @@ import { Bell, GraduationCap, LogOut, Menu, Search, X } from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/context/auth-context";
 import { Role } from "@/types/auth";
+import { ADVISOR_NAV, HOD_NAV, TEACHING_NAV } from "@/lib/navigation";
 
 export interface NavItem {
   href: string;
@@ -17,6 +18,7 @@ export interface NavItem {
 
 interface AppShellProps {
   allowedRoles: Role[];
+  allowStaffProfile?: boolean;
   workspace: string;
   tagline: string;
   nav: NavItem[];
@@ -32,6 +34,7 @@ function formatCrumb(segment: string): string {
 
 export default function AppShell({
   allowedRoles,
+  allowStaffProfile = false,
   workspace,
   tagline,
   nav,
@@ -40,6 +43,34 @@ export default function AppShell({
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const isDualTeachingUser = Boolean(
+    user && (user.role === "ADVISOR" || user.role === "HOD") && user.staffProfile
+  );
+  const isStaffRoute = pathname === "/staff" || pathname.startsWith("/staff/");
+
+  // Unified one-module sidebar: when an Advisor/HOD has an attached Staff profile,
+  // show BOTH their primary module navigation and a Teaching section on every route
+  // (including /staff/*), so they never feel kicked into a separate portal.
+  const effectiveWorkspace =
+    isDualTeachingUser && isStaffRoute
+      ? user?.role === "HOD"
+        ? "Department"
+        : "Advisor"
+      : workspace;
+  const effectiveNav =
+    isDualTeachingUser && isStaffRoute
+      ? user?.role === "HOD"
+        ? HOD_NAV
+        : ADVISOR_NAV
+      : nav;
+  const extraTeachingNav = isDualTeachingUser ? TEACHING_NAV : [];
+  const allNavItems = [...effectiveNav, ...extraTeachingNav];
+  const roleBadgeLabel = user
+    ? isDualTeachingUser
+      ? `${user.role} · STAFF`
+      : user.role
+    : tagline;
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -57,16 +88,16 @@ export default function AppShell({
   const crumbs = pathname.split("/").filter(Boolean);
 
   useEffect(() => {
-    const activeItem = nav.find((item) =>
+    const activeItem = allNavItems.find((item) =>
       item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
     );
     const titleText =
       activeItem?.label ||
-      (crumbs.length > 0 ? formatCrumb(crumbs[crumbs.length - 1]) : workspace);
+      (crumbs.length > 0 ? formatCrumb(crumbs[crumbs.length - 1]) : effectiveWorkspace);
     if (typeof document !== "undefined") {
       document.title = `${titleText} | Vcet No Due Clearance Portal`;
     }
-  }, [pathname, nav, crumbs, workspace]);
+  }, [pathname, allNavItems, crumbs, effectiveWorkspace]);
 
   // NOTE: No `mounted` guard here by design. Every node rendered below is
   // SSR-deterministic (static nav config, usePathname, initial auth state),
@@ -78,18 +109,21 @@ export default function AppShell({
   const initials = user ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase() : "–";
 
   return (
-    <ProtectedRoute allowedRoles={allowedRoles}>
-      <div
-        className="relative flex min-h-screen w-full overflow-x-clip text-white"
-        style={{
-          background:
-            "radial-gradient(ellipse 90% 45% at 25% 0%, rgba(168, 72, 34, 0.72) 0%, transparent 65%), radial-gradient(ellipse 75% 40% at 85% 12%, rgba(124, 92, 56, 0.45) 0%, transparent 60%), radial-gradient(ellipse 85% 50% at 20% 55%, rgba(44, 78, 56, 0.58) 0%, transparent 65%), radial-gradient(ellipse 90% 55% at 75% 88%, rgba(16, 62, 74, 0.78) 0%, transparent 68%), #0c1418",
-          backgroundAttachment: "fixed",
-        }}
-      >
+    <ProtectedRoute allowedRoles={allowedRoles} allowStaffProfile={allowStaffProfile}>
+      <div className="relative flex min-h-screen w-full overflow-x-clip text-white bg-[#0c1418]">
+        {/* GPU-composited ambient wash layer (replaces expensive background-attachment: fixed) */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 90% 45% at 25% 0%, rgba(168, 72, 34, 0.72) 0%, transparent 65%), radial-gradient(ellipse 75% 40% at 85% 12%, rgba(124, 92, 56, 0.45) 0%, transparent 60%), radial-gradient(ellipse 85% 50% at 20% 55%, rgba(44, 78, 56, 0.58) 0%, transparent 65%), radial-gradient(ellipse 90% 55% at 75% 88%, rgba(16, 62, 74, 0.78) 0%, transparent 68%), #0c1418",
+            transform: "translateZ(0)",
+          }}
+        />
         {sidebarOpen && (
           <div
-            className="fixed inset-0 z-30 bg-slate-900/20 backdrop-blur-[2px] lg:hidden"
+            className="fixed inset-0 z-30 bg-slate-900/35 lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
@@ -97,20 +131,20 @@ export default function AppShell({
 
         {/* Frosted Glass Left Sidebar */}
         <aside
-          className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[256px] shrink-0 flex flex-col border-r border-white/12 transition-transform duration-200 ${
+          className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[256px] shrink-0 flex flex-col border-r border-white/[0.08] transition-transform duration-200 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
           style={{
             background:
               "linear-gradient(180deg, rgba(118, 48, 28, 0.36) 0%, rgba(42, 48, 36, 0.34) 48%, rgba(16, 46, 54, 0.42) 100%)",
-            backdropFilter: "blur(20px) saturate(150%)",
-            WebkitBackdropFilter: "blur(20px) saturate(150%)",
-            boxShadow: "4px 0 32px rgba(0, 0, 0, 0.25), inset -1px 0 0 rgba(255, 255, 255, 0.1)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            boxShadow: "4px 0 24px rgba(0, 0, 0, 0.22)",
           }}
           aria-label="Primary navigation"
         >
           {/* Brand Header */}
-          <div className="flex items-center gap-3 px-5 py-5 border-b border-sky-100/80">
+          <div className="flex items-center gap-3 px-5 py-5 border-b border-white/10">
             <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-[0_6px_16px_rgba(2,132,199,0.28)] border border-white/40 flex items-center justify-center shrink-0">
               <GraduationCap className="h-5 w-5" />
             </div>
@@ -132,12 +166,12 @@ export default function AppShell({
           </div>
 
           {/* Navigation Links */}
-          <nav className="flex-1 overflow-y-auto px-3 py-2" id="nd-primary-nav">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3 px-2.5 mt-5">
-              {workspace}
+          <nav className="flex-1 overflow-y-auto nd-sidebar-scroll px-3 py-2" id="nd-primary-nav">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-white/45 mb-2 px-2.5 mt-3">
+              {effectiveWorkspace}
             </div>
-            <div className="flex flex-col gap-1">
-              {nav.map((item) => {
+            <div className="flex flex-col gap-0.5">
+              {effectiveNav.map((item) => {
                 const isActive = item.exact
                   ? pathname === item.href
                   : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -147,18 +181,12 @@ export default function AppShell({
                     key={item.href}
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
-                    className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-all ${
+                    className={`relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] transition-all ${
                       isActive
                         ? "bg-white/15 border border-white/25 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
                         : "border border-transparent text-white/70 font-medium hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    {isActive && (
-                      <span
-                        className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full bg-white"
-                        aria-hidden="true"
-                      />
-                    )}
                     <Icon
                       className={`h-[17px] w-[17px] shrink-0 ${
                         isActive ? "text-white" : "text-white/55"
@@ -169,6 +197,41 @@ export default function AppShell({
                 );
               })}
             </div>
+
+            {extraTeachingNav.length > 0 && (
+              <>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-white/45 mb-2 px-2.5 mt-4 pt-3 border-t border-white/10">
+                  Teaching
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  {extraTeachingNav.map((item) => {
+                    const isActive = item.exact
+                      ? pathname === item.href
+                      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] transition-all ${
+                          isActive
+                            ? "bg-white/15 border border-white/25 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+                            : "border border-transparent text-white/70 font-medium hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <Icon
+                          className={`h-[17px] w-[17px] shrink-0 ${
+                            isActive ? "text-white" : "text-white/55"
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </nav>
 
           {/* Bottom User Card */}
@@ -190,7 +253,7 @@ export default function AppShell({
                     {user ? `${user.firstName} ${user.lastName}` : "—"}
                   </div>
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-white/60 mt-0.5 truncate">
-                    {user?.role ?? tagline}
+                    {roleBadgeLabel}
                   </div>
                 </div>
               </Link>
@@ -207,18 +270,18 @@ export default function AppShell({
         </aside>
 
         {/* Main Column */}
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="relative z-10 flex-1 min-w-0 flex flex-col">
           {/* Floating Frosted Glass Top Navbar */}
           <div className="sticky top-0 z-20 px-4 sm:px-6 lg:px-8 pt-4">
             <header
-              className="h-14 rounded-2xl border border-white/12 px-4 sm:px-5 flex items-center justify-between gap-3"
+              className="h-14 rounded-2xl border border-white/10 px-4 sm:px-5 flex items-center justify-between gap-3"
               style={{
                 background:
-                  "linear-gradient(90deg, rgba(118, 52, 30, 0.28) 0%, rgba(36, 56, 52, 0.26) 100%)",
-                backdropFilter: "blur(18px) saturate(150%)",
-                WebkitBackdropFilter: "blur(18px) saturate(150%)",
+                  "linear-gradient(90deg, rgba(118, 52, 30, 0.32) 0%, rgba(36, 56, 52, 0.3) 100%)",
+                backdropFilter: "blur(12px)",
+                WebkitBackdropFilter: "blur(12px)",
                 boxShadow:
-                  "0 10px 30px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
+                  "0 8px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
               }}
             >
               {/* Left Breadcrumbs */}
@@ -310,7 +373,7 @@ export default function AppShell({
                       {user ? `${user.firstName} ${user.lastName}` : "—"}
                     </div>
                     <div className="text-[9.5px] font-semibold uppercase tracking-wider text-white/60">
-                      {user?.role ?? ""}
+                      {user ? (isDualTeachingUser ? `${user.role} · STAFF` : user.role) : ""}
                     </div>
                   </div>
                 </Link>

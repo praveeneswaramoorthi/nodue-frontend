@@ -2,25 +2,16 @@
 
 import React from "react";
 import AppShell from "@/components/layout/AppShell";
-import {
-  LayoutDashboard,
-  School,
-  BookOpen,
-  ClipboardCheck,
-} from "lucide-react";
+import { STAFF_NAV } from "@/lib/navigation";
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
   return (
     <AppShell
       allowedRoles={["STAFF"]}
+      allowStaffProfile
       workspace="Faculty"
       tagline="Faculty Staff"
-      nav={[
-        { href: "/staff", label: "Dashboard", icon: LayoutDashboard, exact: true },
-        { href: "/staff/classes", label: "My Classes", icon: School },
-        { href: "/staff/subjects", label: "Assigned Subjects", icon: BookOpen },
-        { href: "/staff/approvals", label: "Student Approvals", icon: ClipboardCheck },
-      ]}
+      nav={STAFF_NAV}
     >
       {children}
     </AppShell>

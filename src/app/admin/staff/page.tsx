@@ -692,7 +692,26 @@ export default function AdminStaffPage() {
                             {staff.user.firstName[0]}{staff.user.lastName[0]}
                           </div>
                           <div>
-                            <p className="admin-table-primary">{staff.user.firstName} {staff.user.lastName}</p>
+                            <p className="admin-table-primary" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                              <span>{staff.user.firstName} {staff.user.lastName}</span>
+                              {staff.user.role !== "STAFF" && (
+                                <span
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    padding: "1px 7px",
+                                    borderRadius: 999,
+                                    fontSize: 10,
+                                    fontWeight: 700,
+                                    background: "rgba(56, 189, 248, 0.14)",
+                                    border: "1px solid rgba(56, 189, 248, 0.28)",
+                                    color: "#7dd3fc",
+                                  }}
+                                >
+                                  {staff.user.role}
+                                </span>
+                              )}
+                            </p>
                             <p className="admin-table-secondary">{staff.designation}</p>
                           </div>
                         </div>

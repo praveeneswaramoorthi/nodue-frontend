@@ -17,6 +17,7 @@ import { Search, RefreshCw, Briefcase, Edit2, Trash2 } from "lucide-react";
 import { PageHeader, Badge, Button, Input, Select } from "@/components/ui/controls";
 import { Modal } from "@/components/ui/overlays";
 import { TableSkeleton, EmptyState, ErrorState, Pagination, ButtonSpinner } from "@/components/ui/feedback";
+import StaffAccessModal from "@/components/admin/StaffAccessModal";
 
 const ROLES: Role[] = ["ADMIN", "HOD", "ADVISOR", "STAFF", "STUDENT"];
 
@@ -52,6 +53,9 @@ export default function UsersPage() {
   const [deletingUser, setDeletingUser] = useState<SafeUser | null>(null);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // Dual-role staff access modal state
+  const [staffAccessUser, setStaffAccessUser] = useState<SafeUser | null>(null);
 
   const LIMIT = 20;
 
@@ -272,7 +276,12 @@ export default function UsersPage() {
                       </td>
                       <td className="nd-cell-secondary">{u.email}</td>
                       <td>
-                        <Badge tone="info">{u.role}</Badge>
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                          <Badge tone="info">{u.role}</Badge>
+                          {(u.role === "ADVISOR" || u.role === "HOD") && u.staffProfile && (
+                            <Badge tone="success">+ STAFF</Badge>
+                          )}
+                        </div>
                       </td>
                       <td>
                         {u.department ? (
@@ -291,6 +300,17 @@ export default function UsersPage() {
                       </td>
                       <td style={{ textAlign: "right" }}>
                         <div style={{ display: "inline-flex", gap: 6 }}>
+                          {(u.role === "ADVISOR" || u.role === "HOD") && (
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setStaffAccessUser(u)}
+                              aria-label={`Manage staff access for ${u.firstName} ${u.lastName}`}
+                            >
+                              <Briefcase style={{ width: 13, height: 13 }} />
+                              {u.staffProfile ? "Staff ✓" : "+ Staff"}
+                            </Button>
+                          )}
                           <Button
                             variant="secondary"
                             size="sm"
@@ -410,6 +430,15 @@ export default function UsersPage() {
             </Select>
           </form>
         </Modal>
+      )}
+
+      {staffAccessUser && (
+        <StaffAccessModal
+          user={staffAccessUser}
+          departments={departments}
+          onClose={() => setStaffAccessUser(null)}
+          onSuccess={load}
+        />
       )}
 
       {deletingUser && (

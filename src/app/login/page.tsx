@@ -70,7 +70,7 @@ export default function LoginPage() {
         {/* Left Institutional Showcase (Desktop only) */}
         <section className="hidden lg:flex lg:col-span-7 flex-col items-start">
           <div className="flex items-center gap-3.5 mb-8">
-            <div className="h-12 w-12 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center shrink-0 backdrop-blur-md">
+            <div className="h-12 w-12 rounded-2xl bg-white/[0.12] border border-white/20 flex items-center justify-center shrink-0 backdrop-blur-md">
               <GraduationCap className="h-6 w-6 text-white" />
             </div>
             <div>
@@ -165,7 +165,7 @@ export default function LoginPage() {
           </div>
 
           {/* Segmented Glass Toggle */}
-          <div className="mb-6 grid grid-cols-2 rounded-xl bg-white/8 border border-white/10 p-1">
+          <div className="mb-6 grid grid-cols-2 rounded-xl bg-white/[0.08] border border-white/10 p-1">
             <button
               type="button"
               onClick={() => setIsStaffMode(false)}

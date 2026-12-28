@@ -267,9 +267,9 @@ export default function StaffApprovalsPage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            background: "#f8fafc",
-            border: "1px solid #e2e8f0",
-            borderRadius: 8,
+            background: "rgba(255, 255, 255, 0.06)",
+            border: "1px solid rgba(255, 255, 255, 0.14)",
+            borderRadius: 14,
             padding: "10px 16px",
             marginBottom: 16,
           }}
@@ -280,11 +280,11 @@ export default function StaffApprovalsPage() {
               id="select-all-pending"
               checked={allPendingSelected}
               onChange={toggleSelectAll}
-              style={{ width: 16, height: 16, cursor: "pointer", accentColor: "#2563eb" }}
+              style={{ width: 16, height: 16, cursor: "pointer", accentColor: "#38bdf8" }}
             />
             <label
               htmlFor="select-all-pending"
-              style={{ fontSize: 13.5, fontWeight: 500, color: "#334155", cursor: "pointer" }}
+              style={{ fontSize: 13.5, fontWeight: 500, color: "rgba(255, 255, 255, 0.85)", cursor: "pointer" }}
             >
               {selectedKeys.size > 0
                 ? `${selectedKeys.size} of ${pendingRows.length} selected`
@@ -337,7 +337,7 @@ export default function StaffApprovalsPage() {
                         type="checkbox"
                         checked={allPendingSelected}
                         onChange={toggleSelectAll}
-                        style={{ cursor: "pointer", accentColor: "#2563eb" }}
+                        style={{ cursor: "pointer", accentColor: "#38bdf8" }}
                         aria-label="Select all"
                       />
                     </th>
@@ -356,7 +356,7 @@ export default function StaffApprovalsPage() {
                   return (
                     <tr
                       key={key}
-                      style={isSelected ? { backgroundColor: "#f0f7ff" } : undefined}
+                      style={isSelected ? { backgroundColor: "rgba(56, 189, 248, 0.12)" } : undefined}
                     >
                       {statusFilter === "pending" && !isDecided(row) && (
                         <td style={{ width: 40, textAlign: "center" }}>
@@ -389,7 +389,7 @@ export default function StaffApprovalsPage() {
                         {row.student.classroom.name}
                       </td>
                       <td>
-                        <span style={{ fontWeight: 600, color: "#0f172a" }}>
+                        <span style={{ fontWeight: 600, color: "#ffffff" }}>
                           {row.subject ? row.subject.code : "—"}
                         </span>
                         {row.subject && (

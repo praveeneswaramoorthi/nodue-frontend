@@ -27,7 +27,9 @@ import { bulkImportSubjects, downloadSubjectTemplate } from "@/lib/bulk-api";
 
 function staffOptionLabel(st: AdvisorAvailableStaff | AdvisorStaff): string {
   const home = "department" in st && st.department ? ` · ${st.department.code}` : "";
-  return `${st.user.firstName} ${st.user.lastName} · ${st.employeeCode}${home}`;
+  const role = "role" in st.user ? st.user.role : undefined;
+  const roleTag = role === "HOD" || role === "ADVISOR" ? ` (${role})` : "";
+  return `${st.user.firstName} ${st.user.lastName} · ${st.employeeCode}${home}${roleTag}`;
 }
 
 export default function AdvisorSubjectsPage() {

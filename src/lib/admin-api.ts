@@ -20,6 +20,12 @@ export interface SafeUser {
     code: string;
     name: string;
   } | null;
+  staffProfile?: {
+    id: string;
+    employeeCode: string;
+    designation: string;
+    _count?: { subjectStaff: number };
+  } | null;
 }
 
 export interface Department {
@@ -218,6 +224,51 @@ export async function deleteAdminUser(userId: string): Promise<{ id: string }> {
     `/admin/users/${userId}`,
     { method: "DELETE" }
   );
+  return res.data;
+}
+
+export interface EnableStaffProfilePayload {
+  employeeCode: string;
+  designation: string;
+  departmentId?: string;
+}
+
+export async function enableUserStaffProfile(
+  userId: string,
+  payload: EnableStaffProfilePayload
+): Promise<{
+  userId: string;
+  staffProfile: {
+    id: string;
+    employeeCode: string;
+    designation: string;
+    departmentId: string;
+    _count: { subjectStaff: number };
+  };
+}> {
+  const res = await apiClient<{
+    success: boolean;
+    data: {
+      userId: string;
+      staffProfile: {
+        id: string;
+        employeeCode: string;
+        designation: string;
+        departmentId: string;
+        _count: { subjectStaff: number };
+      };
+    };
+  }>(`/admin/users/${userId}/staff-profile`, { method: "POST", data: payload });
+  return res.data;
+}
+
+export async function disableUserStaffProfile(
+  userId: string
+): Promise<{ userId: string; disabled: boolean }> {
+  const res = await apiClient<{
+    success: boolean;
+    data: { userId: string; disabled: boolean };
+  }>(`/admin/users/${userId}/staff-profile`, { method: "DELETE" });
   return res.data;
 }
 

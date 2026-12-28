@@ -87,7 +87,7 @@ export default function AdminDashboard() {
               disabled={downloadingSummary}
               style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
             >
-              {downloadingSummary ? <ButtonSpinner /> : <FileText style={{ width: 14, height: 14, color: "#2563eb" }} />}
+              {downloadingSummary ? <ButtonSpinner /> : <FileText style={{ width: 14, height: 14, color: "#7dd3fc" }} />}
               Master Clearance Register (PDF)
             </Button>
             <Button
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
               disabled={downloadingDefaulters}
               style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
             >
-              {downloadingDefaulters ? <ButtonSpinner /> : <AlertTriangle style={{ width: 14, height: 14, color: "#d97706" }} />}
+              {downloadingDefaulters ? <ButtonSpinner /> : <AlertTriangle style={{ width: 14, height: 14, color: "#fcd34d" }} />}
               College Defaulters List (PDF)
             </Button>
             <Button variant="secondary" onClick={load}>

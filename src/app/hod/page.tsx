@@ -126,7 +126,7 @@ export default function HodDashboardPage() {
               variant="secondary"
               onClick={handleResetForNextSem}
               disabled={resettingNextSem}
-              style={{ color: "var(--nd-danger, #ef4444)" }}
+              style={{ color: "#fca5a5", borderColor: "rgba(248, 113, 113, 0.35)", background: "rgba(239, 68, 68, 0.14)" }}
               title="Reset all student clearances for the next semester"
             >
               {resettingNextSem ? (
@@ -203,8 +203,9 @@ export default function HodDashboardPage() {
                     justifyContent: "space-between",
                     gap: 12,
                     padding: "12px 14px",
-                    border: "1px solid #e2e8f0",
-                    borderRadius: 10,
+                    background: "rgba(255, 255, 255, 0.08)",
+                    border: "1px solid rgba(255, 255, 255, 0.14)",
+                    borderRadius: 14,
                     textDecoration: "none",
                   }}
                 >
@@ -213,13 +214,13 @@ export default function HodDashboardPage() {
                       <Icon style={{ width: 16, height: 16 }} />
                     </span>
                     <span>
-                      <span style={{ display: "block", fontSize: 13.5, fontWeight: 600, color: "#0f172a" }}>
+                      <span style={{ display: "block", fontSize: 13.5, fontWeight: 600, color: "#ffffff" }}>
                         {op.label}
                       </span>
-                      <span style={{ display: "block", fontSize: 12.5, color: "#64748b" }}>{op.desc}</span>
+                      <span style={{ display: "block", fontSize: 12.5, color: "rgba(255, 255, 255, 0.62)" }}>{op.desc}</span>
                     </span>
                   </span>
-                  <ArrowRight style={{ width: 16, height: 16, color: "#94a3b8" }} />
+                  <ArrowRight style={{ width: 16, height: 16, color: "rgba(255, 255, 255, 0.45)" }} />
                 </Link>
               );
             })}
@@ -241,20 +242,30 @@ export default function HodDashboardPage() {
               }}
               disabled={exportingClearancePdf}
               className="nd-btn nd-btn-outline"
-              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", width: "100%", background: "#f0f9ff", textAlign: "left", borderColor: "#bae6fd" }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "14px 16px",
+                width: "100%",
+                background: "rgba(56, 189, 248, 0.12)",
+                textAlign: "left",
+                border: "1px solid rgba(125, 211, 252, 0.28)",
+                borderRadius: 14,
+              }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <FileText style={{ width: 20, height: 20, color: "#1d4ed8" }} />
+                <FileText style={{ width: 20, height: 20, color: "#7dd3fc" }} />
                 <div>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--nd-navy)" }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: "#ffffff" }}>
                     {exportingClearancePdf ? "Generating PDF…" : "Clearance Report (PDF)"}
                   </div>
-                  <div style={{ fontSize: 12, color: "var(--nd-muted)" }}>Branded, printable PDF with per-student status indicators</div>
+                  <div style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.62)" }}>Branded, printable PDF with per-student status indicators</div>
                 </div>
               </div>
               {exportingClearancePdf
-                ? <Loader2 style={{ width: 16, height: 16, color: "#1d4ed8", animation: "spin 1s linear infinite" }} />
-                : <Download style={{ width: 16, height: 16, color: "#1d4ed8" }} />}
+                ? <Loader2 style={{ width: 16, height: 16, color: "#7dd3fc", animation: "spin 1s linear infinite" }} />
+                : <Download style={{ width: 16, height: 16, color: "#7dd3fc" }} />}
             </button>
           </div>
         </Card>
@@ -265,7 +276,7 @@ export default function HodDashboardPage() {
           title="Recent department activity"
           description="Latest events within your department scope."
           actions={
-            <Link href="/hod/audit-logs" style={{ fontSize: 13, fontWeight: 600, color: "#1d4ed8", textDecoration: "none" }}>
+            <Link href="/hod/audit-logs" style={{ fontSize: 13, fontWeight: 600, color: "#7dd3fc", textDecoration: "none" }}>
               View all
             </Link>
           }

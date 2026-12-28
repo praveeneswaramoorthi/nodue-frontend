@@ -7,11 +7,15 @@ import {
   updateAdvisorStudent,
   getAdvisorStudentById,
   getAdvisorStudentStatus,
+  getAdvisorStudentSubjects,
+  excludeAdvisorStudentSubject,
+  restoreAdvisorStudentSubject,
   AdvisorStudent,
   AdvisorStudentDetail,
+  AdvisorStudentSubject,
 } from "@/lib/advisor-api";
 import { ApiError } from "@/lib/api";
-import { Plus, Search, RefreshCw, Eye, UploadCloud, Activity } from "lucide-react";
+import { Plus, Search, RefreshCw, Eye, UploadCloud, Activity, BookOpen, RotateCcw, MinusCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { PageHeader, Badge, Button, Input, Select } from "@/components/ui/controls";
 import { Modal } from "@/components/ui/overlays";
@@ -61,6 +65,51 @@ export default function AdvisorStudentsPage() {
   });
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
+
+  // Manage Student Subjects (Elective / Exemption exclusions)
+  const [managingStudent, setManagingStudent] = useState<AdvisorStudent | null>(null);
+  const [studentSubjects, setStudentSubjects] = useState<AdvisorStudentSubject[]>([]);
+  const [subjectsLoading, setSubjectsLoading] = useState(false);
+  const [subjectsError, setSubjectsError] = useState<string | null>(null);
+  const [excludeReason, setExcludeReason] = useState("");
+  const [togglingSubjectId, setTogglingSubjectId] = useState<string | null>(null);
+
+  const openManageSubjects = async (student: AdvisorStudent) => {
+    setManagingStudent(student);
+    setExcludeReason("");
+    setSubjectsError(null);
+    setSubjectsLoading(true);
+    try {
+      const list = await getAdvisorStudentSubjects(student.id);
+      setStudentSubjects(list);
+    } catch (err) {
+      setSubjectsError(err instanceof ApiError ? err.message : "Failed to load subjects.");
+      setStudentSubjects([]);
+    } finally {
+      setSubjectsLoading(false);
+    }
+  };
+
+  const handleToggleSubjectExclusion = async (sub: AdvisorStudentSubject) => {
+    if (!managingStudent) return;
+    setTogglingSubjectId(sub.id);
+    setSubjectsError(null);
+    try {
+      if (sub.isExcluded) {
+        await restoreAdvisorStudentSubject(managingStudent.id, sub.id);
+      } else {
+        await excludeAdvisorStudentSubject(managingStudent.id, sub.id, excludeReason);
+        setExcludeReason("");
+      }
+      const updated = await getAdvisorStudentSubjects(managingStudent.id);
+      setStudentSubjects(updated);
+      load();
+    } catch (err) {
+      setSubjectsError(err instanceof ApiError ? err.message : "Failed to update subject enrollment.");
+    } finally {
+      setTogglingSubjectId(null);
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -295,6 +344,15 @@ export default function AdvisorStudentsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
+                          onClick={() => openManageSubjects(s)}
+                          aria-label={`Manage subjects for ${s.user.firstName}`}
+                          title="Manage subjects (exclude / restore electives)"
+                        >
+                          <BookOpen style={{ width: 14, height: 14 }} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => setViewingStatusStudent(s)}
                           aria-label={`View progress for ${s.user.firstName}`}
                           title="View clearance progress"
@@ -412,6 +470,107 @@ export default function AdvisorStudentsPage() {
               </Select>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {managingStudent && (
+        <Modal
+          title="Manage Student Subjects"
+          description={`${managingStudent.user.firstName} ${managingStudent.user.lastName} · ${managingStudent.registerNumber} — Remove subjects this student does not take (e.g. electives / exemptions).`}
+          onClose={() => setManagingStudent(null)}
+          footer={<Button variant="secondary" onClick={() => setManagingStudent(null)}>Done</Button>}
+        >
+          {subjectsError && (
+            <div className="nd-alert nd-alert-error" role="alert">
+              <span>{subjectsError}</span>
+            </div>
+          )}
+
+          <div>
+            <label className="nd-label" htmlFor="exclude-reason-input">
+              Reason (optional, applied when removing a subject)
+            </label>
+            <input
+              id="exclude-reason-input"
+              className="nd-input"
+              placeholder="e.g. Different elective / Lateral entry exempt"
+              value={excludeReason}
+              onChange={(e) => setExcludeReason(e.target.value)}
+              maxLength={300}
+            />
+          </div>
+
+          {subjectsLoading ? (
+            <div style={{ padding: "24px 0", textAlign: "center", color: "rgba(255, 255, 255, 0.62)", fontSize: 13 }}>
+              Loading classroom subjects…
+            </div>
+          ) : studentSubjects.length === 0 ? (
+            <div style={{ padding: "18px 0", textAlign: "center", color: "rgba(255, 255, 255, 0.62)", fontSize: 13 }}>
+              No subjects assigned to this classroom yet.
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: "48vh", overflowY: "auto" }}>
+              {studentSubjects.map((sub) => (
+                <div
+                  key={sub.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    padding: "11px 13px",
+                    borderRadius: 12,
+                    background: sub.isExcluded ? "rgba(239, 68, 68, 0.08)" : "rgba(255, 255, 255, 0.06)",
+                    border: sub.isExcluded ? "1px solid rgba(248, 113, 113, 0.28)" : "1px solid rgba(255, 255, 255, 0.12)",
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <span className="nd-code">{sub.code}</span>
+                      <span
+                        style={{
+                          fontSize: 13.5,
+                          fontWeight: 600,
+                          color: sub.isExcluded ? "rgba(255, 255, 255, 0.55)" : "#ffffff",
+                          textDecoration: sub.isExcluded ? "line-through" : "none",
+                        }}
+                      >
+                        {sub.name}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4, flexWrap: "wrap", fontSize: 11.5, color: "rgba(255, 255, 255, 0.58)" }}>
+                      <span>Sem {sub.semester} · {sub.credits} credits</span>
+                      {sub.staffNames.length > 0 && <span>· {sub.staffNames.join(", ")}</span>}
+                      {sub.isExcluded ? (
+                        <Badge tone="danger">
+                          Excluded{sub.exclusionReason ? `: ${sub.exclusionReason}` : ""}
+                        </Badge>
+                      ) : (
+                        <Badge tone={sub.approvalStatus === "APPROVED" ? "success" : sub.approvalStatus === "REJECTED" ? "danger" : "warning"}>
+                          {sub.approvalStatus}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  <Button
+                    variant={sub.isExcluded ? "secondary" : "danger"}
+                    size="sm"
+                    disabled={togglingSubjectId === sub.id}
+                    onClick={() => handleToggleSubjectExclusion(sub)}
+                  >
+                    {togglingSubjectId === sub.id ? (
+                      <ButtonSpinner />
+                    ) : sub.isExcluded ? (
+                      <RotateCcw style={{ width: 13, height: 13 }} />
+                    ) : (
+                      <MinusCircle style={{ width: 13, height: 13 }} />
+                    )}
+                    {sub.isExcluded ? "Restore" : "Remove"}
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </Modal>
       )}
 

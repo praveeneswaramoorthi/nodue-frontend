@@ -45,20 +45,20 @@ function StageRow({
       : CircleDashed;
   const color =
     state === "complete"
-      ? "#16a34a"
+      ? "#6ee7b7"
       : state === "blocked"
-      ? "#dc2626"
+      ? "#fca5a5"
       : state === "in-progress"
-      ? "#d97706"
-      : "#94a3b8";
+      ? "#fcd34d"
+      : "rgba(255, 255, 255, 0.55)";
   const bg =
     state === "not-started"
-      ? "#f1f5f9"
+      ? "rgba(255, 255, 255, 0.08)"
       : state === "complete"
-      ? "#dcfce7"
+      ? "rgba(16, 185, 129, 0.16)"
       : state === "blocked"
-      ? "#fee2e2"
-      : "#fef3c7";
+      ? "rgba(239, 68, 68, 0.16)"
+      : "rgba(245, 158, 11, 0.16)";
 
   return (
     <div
@@ -66,19 +66,20 @@ function StageRow({
         display: "flex",
         gap: 12,
         padding: "10px 0",
-        borderBottom: "1px solid #f1f5f9",
+        borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
       }}
     >
       <span
         style={{
           width: 30,
           height: 30,
-          borderRadius: 8,
+          borderRadius: 10,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
           background: bg,
+          border: "1px solid rgba(255, 255, 255, 0.12)",
           color,
         }}
       >
@@ -86,14 +87,14 @@ function StageRow({
       </span>
       <div style={{ flex: 1 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255, 255, 255, 0.45)" }}>
             STEP {index}
           </span>
-          <span style={{ fontSize: 13.5, fontWeight: 600, color: "#0f172a" }}>
+          <span style={{ fontSize: 13.5, fontWeight: 600, color: "#ffffff" }}>
             {title}
           </span>
         </div>
-        <p style={{ fontSize: 12.5, color: "#64748b", marginTop: 2, marginBottom: 0 }}>{desc}</p>
+        <p style={{ fontSize: 12.5, color: "rgba(255, 255, 255, 0.62)", marginTop: 2, marginBottom: 0 }}>{desc}</p>
       </div>
       <span style={{ flexShrink: 0, alignSelf: "center" }}>
         <Badge
@@ -304,8 +305,8 @@ export function ClearanceModal({
           </div>
 
           {status.staffStage.subjects.length > 0 && (
-            <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 14 }}>
-              <h4 style={{ fontSize: 13, fontWeight: 700, color: "#334155", marginBottom: 8 }}>
+            <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.1)", paddingTop: 14 }}>
+              <h4 style={{ fontSize: 13, fontWeight: 700, color: "rgba(255, 255, 255, 0.85)", marginBottom: 8 }}>
                 Subject Approvals Breakdown
               </h4>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -316,13 +317,15 @@ export function ClearanceModal({
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      padding: "6px 8px",
-                      borderRadius: 6,
-                      background: "#f8fafc",
+                      gap: 10,
+                      padding: "8px 12px",
+                      borderRadius: 10,
+                      background: "rgba(255, 255, 255, 0.06)",
+                      border: "1px solid rgba(255, 255, 255, 0.1)",
                     }}
                   >
-                    <span style={{ fontSize: 13, color: "#1e293b" }}>
-                      <span className="nd-code" style={{ marginRight: 6 }}>
+                    <span style={{ fontSize: 13, color: "rgba(255, 255, 255, 0.9)" }}>
+                      <span className="nd-code" style={{ marginRight: 8 }}>
                         {sub.code}
                       </span>
                       {sub.name}

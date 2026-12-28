@@ -2,7 +2,12 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { getStudentDashboard, getStudentStatus, StudentDashboardData } from "@/lib/student-api";
+import {
+  getStudentDashboard,
+  getStudentStatus,
+  StudentDashboardData,
+  StudentStatusSnapshot,
+} from "@/lib/student-api";
 import { ApiError } from "@/lib/api";
 import {
   BookOpen,
@@ -13,12 +18,13 @@ import {
   ChevronRight,
   Check,
   UserRound,
+  XCircle,
 } from "lucide-react";
 import { PageLoader, ErrorState, EmptyState } from "@/components/ui/feedback";
 
 export default function StudentDashboardPage() {
   const [data, setData] = useState<StudentDashboardData | null>(null);
-  const [verified, setVerified] = useState(false);
+  const [status, setStatus] = useState<StudentStatusSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,9 +33,9 @@ export default function StudentDashboardPage() {
     setError(null);
     if (isRefresh) setRefreshing(true);
     try {
-      const [res, status] = await Promise.all([getStudentDashboard(), getStudentStatus()]);
+      const [res, statusRes] = await Promise.all([getStudentDashboard(), getStudentStatus()]);
       setData(res);
-      setVerified(status.finalVerification.verified);
+      setStatus(statusRes);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to load dashboard.");
     } finally {
@@ -44,11 +50,11 @@ export default function StudentDashboardPage() {
 
   if (loading) return <PageLoader label="Loading your dashboard…" />;
 
-  if (error || !data || !data.student) {
+  if (error || !data || !data.student || !status) {
     return (
       <div
         data-testid="student-dashboard"
-        className="rounded-2xl bg-white/70 backdrop-blur-xl border border-white/75 p-6 shadow-[0_8px_30px_rgba(2,132,199,0.06)]"
+        className="rounded-2xl bg-white/10 backdrop-blur-xl border border-white/15 p-6 shadow-[0_16px_40px_rgba(0,0,0,0.3)]"
       >
         <ErrorState message={error ?? "Student record not found"} onRetry={() => load(true)} />
       </div>
@@ -56,9 +62,112 @@ export default function StudentDashboardPage() {
   }
 
   const { student, subjects } = data;
-  const decidedCount = subjects.approved + subjects.rejected;
   const approvalPct = subjects.total > 0 ? Math.round((subjects.approved / subjects.total) * 100) : 0;
-  const allStaffCleared = subjects.total > 0 && subjects.pending === 0 && subjects.rejected === 0;
+  const verified = status.finalVerification.verified;
+
+  const staffAllApproved =
+    status.staffStage.total > 0 &&
+    status.staffStage.approved === status.staffStage.total &&
+    status.staffStage.rejected === 0;
+  const staffState: "done" | "rejected" | "pending" =
+    status.staffStage.rejected > 0
+      ? "rejected"
+      : staffAllApproved
+      ? "done"
+      : "pending";
+  const feeState: "done" | "rejected" | "pending" = status.feeStage.satisfied ? "done" : "pending";
+  const advisorState: "done" | "rejected" | "pending" =
+    status.advisorStage.decision === "APPROVED"
+      ? "done"
+      : status.advisorStage.decision === "REJECTED"
+      ? "rejected"
+      : "pending";
+  const hodState: "done" | "rejected" | "pending" =
+    status.hodStage.decision === "APPROVED"
+      ? "done"
+      : status.hodStage.decision === "REJECTED"
+      ? "rejected"
+      : "pending";
+
+  const hasRejection =
+    status.staffStage.rejected > 0 ||
+    status.advisorStage.decision === "REJECTED" ||
+    status.hodStage.decision === "REJECTED";
+
+  const verificationRows: Array<{ label: string; badge: string; state: "done" | "rejected" | "pending" }> = [
+    {
+      label:
+        status.staffStage.total === 0
+          ? "Staff Review — No subjects assigned"
+          : `Staff Review — ${status.staffStage.approved} of ${status.staffStage.total} Approved`,
+      badge:
+        status.staffStage.rejected > 0
+          ? `${status.staffStage.rejected} Rejected`
+          : staffAllApproved
+          ? "Approved"
+          : status.staffStage.total === 0
+          ? "Not Started"
+          : `${status.staffStage.pending} Pending`,
+      state: staffState,
+    },
+    {
+      label: status.feeStage.satisfied
+        ? "Fee Verification — Verified"
+        : "Fee Verification — Pending",
+      badge: status.feeStage.satisfied ? "Verified" : "Pending",
+      state: feeState,
+    },
+    {
+      label:
+        status.advisorStage.decision === "APPROVED"
+          ? "Advisor Approval — Approved"
+          : status.advisorStage.decision === "REJECTED"
+          ? "Advisor Approval — Rejected"
+          : "Advisor Approval — Pending",
+      badge:
+        status.advisorStage.decision === "APPROVED"
+          ? "Approved"
+          : status.advisorStage.decision === "REJECTED"
+          ? "Rejected"
+          : "Pending",
+      state: advisorState,
+    },
+    {
+      label:
+        status.hodStage.decision === "APPROVED"
+          ? "HOD Approval — Approved"
+          : status.hodStage.decision === "REJECTED"
+          ? "HOD Approval — Rejected"
+          : "HOD Approval — Pending",
+      badge:
+        status.hodStage.decision === "APPROVED"
+          ? "Approved"
+          : status.hodStage.decision === "REJECTED"
+          ? "Rejected"
+          : "Pending",
+      state: hodState,
+    },
+  ];
+
+  const overallTone =
+    status.finalVerification.state === "COMPLETE"
+      ? "complete"
+      : hasRejection
+      ? "rejected"
+      : status.finalVerification.state === "READY"
+      ? "ready"
+      : "pending";
+
+  const overallLabel =
+    status.finalVerification.state === "COMPLETE"
+      ? "Final clearance complete"
+      : hasRejection
+      ? "Action required"
+      : status.finalVerification.state === "READY"
+      ? "Ready for final verification"
+      : status.staffStage.total === 0
+      ? "Not started"
+      : "Verification in progress";
 
   return (
     <div data-testid="student-dashboard" className="space-y-5 sm:space-y-6">
@@ -110,7 +219,7 @@ export default function StudentDashboardPage() {
           type="button"
           onClick={() => load(true)}
           disabled={refreshing}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/18 border border-white/18 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all cursor-pointer shrink-0 disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/[0.18] border border-white/[0.18] px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all cursor-pointer shrink-0 disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
           <span>Refresh</span>
@@ -208,7 +317,7 @@ export default function StudentDashboardPage() {
             </div>
             <Link
               href="/student/status"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:text-sky-700 no-underline shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-300 hover:text-sky-200 no-underline shrink-0"
             >
               Details
               <ArrowRight className="h-3.5 w-3.5" />
@@ -216,46 +325,48 @@ export default function StudentDashboardPage() {
           </div>
 
           <div className="mt-5 divide-y divide-white/10">
-            {[
-              {
-                label: `Staff Review — ${decidedCount} of ${subjects.total} Decided`,
-                done: allStaffCleared,
-              },
-              {
-                label: verified
-                  ? "Library & Lab Dues — Cleared"
-                  : "Library & Lab Dues — In Verification",
-                done: verified || allStaffCleared,
-              },
-              {
-                label: verified
-                  ? "Department Clearance — Verified"
-                  : allStaffCleared
-                  ? "Department Clearance — Ready for Review"
-                  : "Department Clearance — Pending",
-                done: verified,
-              },
-            ].map((item) => (
-              <div key={item.label} className="flex items-center gap-3 py-3.5">
+            {verificationRows.map((item) => (
+              <div key={item.label} className="flex items-center justify-between gap-3 py-3.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 border ${
+                      item.state === "done"
+                        ? "bg-emerald-500/20 border-emerald-400/35 text-emerald-300"
+                        : item.state === "rejected"
+                        ? "bg-red-500/20 border-red-400/35 text-red-300"
+                        : "bg-white/10 border-white/15 text-white/55"
+                    }`}
+                  >
+                    {item.state === "done" ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : item.state === "rejected" ? (
+                      <XCircle className="h-3.5 w-3.5" />
+                    ) : (
+                      <Clock className="h-3 w-3" />
+                    )}
+                  </span>
+                  <span
+                    className={`text-sm font-medium truncate ${
+                      item.state === "done"
+                        ? "text-white/95"
+                        : item.state === "rejected"
+                        ? "text-red-200"
+                        : "text-white/65"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </div>
                 <span
-                  className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 border ${
-                    item.done
-                      ? "bg-emerald-500/20 border-emerald-400/35 text-emerald-300"
-                      : "bg-white/10 border-white/15 text-white/55"
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold border shrink-0 ${
+                    item.state === "done"
+                      ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-200"
+                      : item.state === "rejected"
+                      ? "bg-red-500/15 border-red-400/30 text-red-200"
+                      : "bg-white/[0.08] border-white/15 text-white/60"
                   }`}
                 >
-                  {item.done ? (
-                    <Check className="h-3.5 w-3.5" />
-                  ) : (
-                    <Clock className="h-3 w-3" />
-                  )}
-                </span>
-                <span
-                  className={`text-sm font-medium ${
-                    item.done ? "text-white/95" : "text-white/60"
-                  }`}
-                >
-                  {item.label}
+                  {item.badge}
                 </span>
               </div>
             ))}
@@ -265,24 +376,24 @@ export default function StudentDashboardPage() {
               <span className="text-sm font-semibold text-white/75">Overall</span>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
-                  verified || allStaffCleared
+                  overallTone === "complete" || overallTone === "ready"
                     ? "bg-emerald-500/20 border-emerald-400/35 text-emerald-200"
+                    : overallTone === "rejected"
+                    ? "bg-red-500/20 border-red-400/35 text-red-200"
                     : "bg-sky-500/20 border-sky-400/35 text-sky-200"
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    verified || allStaffCleared ? "bg-emerald-400" : "bg-sky-400"
+                    overallTone === "complete" || overallTone === "ready"
+                      ? "bg-emerald-400"
+                      : overallTone === "rejected"
+                      ? "bg-red-400"
+                      : "bg-sky-400"
                   }`}
                   aria-hidden="true"
                 />
-                {verified
-                  ? "Final clearance complete"
-                  : subjects.total === 0
-                  ? "Not started"
-                  : allStaffCleared
-                  ? "Staff review complete"
-                  : "Verification in progress"}
+                {overallLabel}
               </span>
             </div>
           </div>
@@ -334,7 +445,7 @@ export default function StudentDashboardPage() {
       </div>
 
       {subjects.total === 0 && (
-        <div className="rounded-[20px] bg-white/70 backdrop-blur-xl border border-white/75 p-4">
+        <div className="rounded-[20px] bg-white/10 backdrop-blur-xl border border-white/15 p-4">
           <EmptyState
             title="Getting started"
             description="Your subjects will appear here once your classroom is set up."

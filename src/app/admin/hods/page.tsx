@@ -14,6 +14,7 @@ import {
 import { ApiError } from "@/lib/api";
 import { Modal } from "@/components/ui/overlays";
 import { Button } from "@/components/ui/controls";
+import StaffAccessModal from "@/components/admin/StaffAccessModal";
 
 function CreateHodModal({
   departments,
@@ -268,6 +269,7 @@ export default function HodsPage() {
   const [filterActive, setFilterActive] = useState<"" | "true" | "false">("");
   const [toggling, setToggling] = useState<string | null>(null);
   const [deletingHod, setDeletingHod] = useState<SafeUser | null>(null);
+  const [staffAccessHod, setStaffAccessHod] = useState<SafeUser | null>(null);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -442,6 +444,24 @@ export default function HodsPage() {
                           </div>
                           <div>
                             <p className="admin-table-primary">{hod.firstName} {hod.lastName}</p>
+                            {hod.staffProfile && (
+                              <span
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  marginTop: 3,
+                                  padding: "1px 7px",
+                                  borderRadius: 999,
+                                  fontSize: 10,
+                                  fontWeight: 600,
+                                  background: "rgba(56, 189, 248, 0.14)",
+                                  border: "1px solid rgba(56, 189, 248, 0.28)",
+                                  color: "#7dd3fc",
+                                }}
+                              >
+                                Teaching · {hod.staffProfile.employeeCode}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -463,6 +483,17 @@ export default function HodsPage() {
                       </td>
                       <td style={{ textAlign: "right" }}>
                         <div style={{ display: "inline-flex", gap: 6 }}>
+                          <button
+                            className="admin-btn-sm"
+                            onClick={() => setStaffAccessHod(hod)}
+                            title={
+                              hod.staffProfile
+                                ? "Manage teaching staff access"
+                                : "Enable teaching staff access on this HOD login"
+                            }
+                          >
+                            {hod.staffProfile ? "Staff ✓" : "+ Staff"}
+                          </button>
                           <button
                             className={`admin-btn-sm ${hod.isActive ? "admin-btn-sm--danger" : "admin-btn-sm--success"}`}
                             onClick={() => handleToggleStatus(hod)}
@@ -498,6 +529,15 @@ export default function HodsPage() {
         <CreateHodModal
           departments={departments}
           onClose={() => setShowCreate(false)}
+          onSuccess={load}
+        />
+      )}
+
+      {staffAccessHod && (
+        <StaffAccessModal
+          user={staffAccessHod}
+          departments={departments}
+          onClose={() => setStaffAccessHod(null)}
           onSuccess={load}
         />
       )}

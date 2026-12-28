@@ -12,9 +12,10 @@
  */
 
 const SESSION_COOKIE = "nd_session";
+const HAS_STAFF_COOKIE = "nd_has_staff";
 
-/** Write `nd_session=<role>` on the current (frontend) domain. */
-export function setSessionCookie(role: string): void {
+/** Write `nd_session=<role>` (and optional `nd_has_staff=1`) on the current (frontend) domain. */
+export function setSessionCookie(role: string, hasStaffProfile = false): void {
   if (typeof document === "undefined") return;
   // 7 days – matches refresh token lifetime so mobile Safari doesn't expire early
   const maxAge = 7 * 24 * 60 * 60;
@@ -23,13 +24,19 @@ export function setSessionCookie(role: string): void {
   // SameSite=None + Secure is mandatory for cross-site / embedded / Safari ITP contexts, Lax for standard HTTP
   const sameSite = isHttps ? "; SameSite=None" : "; SameSite=Lax";
   document.cookie = `${SESSION_COOKIE}=${role}; path=/${sameSite}${secure}; max-age=${maxAge}`;
+  if (hasStaffProfile) {
+    document.cookie = `${HAS_STAFF_COOKIE}=1; path=/${sameSite}${secure}; max-age=${maxAge}`;
+  } else {
+    document.cookie = `${HAS_STAFF_COOKIE}=; path=/${sameSite}${secure}; max-age=0`;
+  }
 }
 
-/** Remove the nd_session cookie. */
+/** Remove the nd_session and nd_has_staff cookies. */
 export function clearSessionCookie(): void {
   if (typeof document === "undefined") return;
   const isHttps = typeof location !== "undefined" && location.protocol === "https:";
   const secure = isHttps ? "; Secure" : "";
   const sameSite = isHttps ? "; SameSite=None" : "; SameSite=Lax";
   document.cookie = `${SESSION_COOKIE}=; path=/${sameSite}${secure}; max-age=0`;
+  document.cookie = `${HAS_STAFF_COOKIE}=; path=/${sameSite}${secure}; max-age=0`;
 }

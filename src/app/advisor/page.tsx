@@ -188,7 +188,6 @@ export default function AdvisorDashboardPage() {
                 background: "rgba(56, 189, 248, 0.12)",
                 textAlign: "left",
                 borderColor: "rgba(125, 211, 252, 0.28)",
-                backdropFilter: "blur(16px)",
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>

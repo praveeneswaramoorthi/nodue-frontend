@@ -3,17 +3,20 @@
 import React, { useEffect, useState, useCallback } from "react";
 import {
   getHodAdvisors,
+  getHodStaffCandidates,
+  promoteStaffToAdvisor,
   createAdvisor,
   updateAdvisor,
   assignAdvisorClassroom,
   getHodClassrooms,
   AdvisorUser,
+  StaffCandidate,
   Classroom,
   CreateAdvisorPayload,
   PaginationMeta,
 } from "@/lib/hod-api";
 import { ApiError } from "@/lib/api";
-import { Plus, Search, RefreshCw, GraduationCap } from "lucide-react";
+import { Plus, Search, RefreshCw, GraduationCap, UserPlus } from "lucide-react";
 import { PageHeader, Badge, Button, Input, Select } from "@/components/ui/controls";
 import { Modal } from "@/components/ui/overlays";
 import { TableSkeleton, EmptyState, ErrorState, Pagination, ButtonSpinner } from "@/components/ui/feedback";
@@ -52,6 +55,16 @@ export default function HodAdvisorsPage() {
   const [editEmail, setEditEmail] = useState("");
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
+  const [replaceStaffId, setReplaceStaffId] = useState("");
+  const [replaceSubmitting, setReplaceSubmitting] = useState(false);
+
+  const [showPromoteModal, setShowPromoteModal] = useState(false);
+  const [staffCandidates, setStaffCandidates] = useState<StaffCandidate[]>([]);
+  const [candidatesLoading, setCandidatesLoading] = useState(false);
+  const [promoteStaffId, setPromoteStaffId] = useState("");
+  const [promoteClassroomId, setPromoteClassroomId] = useState("");
+  const [promoteSubmitting, setPromoteSubmitting] = useState(false);
+  const [promoteError, setPromoteError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -148,6 +161,90 @@ export default function HodAdvisorsPage() {
     }
   };
 
+  const openEditModal = async (advisor: AdvisorUser) => {
+    setEditingAdvisor(advisor);
+    setEditFirstName(advisor.firstName);
+    setEditLastName(advisor.lastName);
+    setEditEmail(advisor.email);
+    setEditError(null);
+    setReplaceStaffId("");
+    setCandidatesLoading(true);
+    try {
+      const list = await getHodStaffCandidates();
+      setStaffCandidates(list);
+    } catch {
+      setStaffCandidates([]);
+    } finally {
+      setCandidatesLoading(false);
+    }
+  };
+
+  const handleReplaceWithStaff = async () => {
+    if (!editingAdvisor || !replaceStaffId) {
+      setEditError("Please select an existing staff member to switch to.");
+      return;
+    }
+    setReplaceSubmitting(true);
+    setEditError(null);
+    try {
+      await promoteStaffToAdvisor({
+        staffId: replaceStaffId,
+        replaceAdvisorId: editingAdvisor.id,
+      });
+      setEditingAdvisor(null);
+      fetchData();
+    } catch (err) {
+      setEditError(
+        err instanceof ApiError ? err.message : "Failed to switch advisor to selected staff."
+      );
+    } finally {
+      setReplaceSubmitting(false);
+    }
+  };
+
+  const openPromoteModal = async () => {
+    setShowPromoteModal(true);
+    setPromoteStaffId("");
+    setPromoteClassroomId("");
+    setPromoteError(null);
+    setCandidatesLoading(true);
+    try {
+      const list = await getHodStaffCandidates();
+      setStaffCandidates(list);
+    } catch (err) {
+      setPromoteError(
+        err instanceof ApiError ? err.message : "Failed to load department staff."
+      );
+      setStaffCandidates([]);
+    } finally {
+      setCandidatesLoading(false);
+    }
+  };
+
+  const handlePromoteSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!promoteStaffId) {
+      setPromoteError("Please select a staff member to promote.");
+      return;
+    }
+    setPromoteSubmitting(true);
+    setPromoteError(null);
+    try {
+      await promoteStaffToAdvisor({
+        staffId: promoteStaffId,
+        classroomId: promoteClassroomId || null,
+      });
+      setShowPromoteModal(false);
+      fetchData();
+    } catch (err) {
+      setPromoteError(
+        err instanceof ApiError ? err.message : "Failed to promote staff member."
+      );
+    } finally {
+      setPromoteSubmitting(false);
+    }
+  };
+
   return (
     <div>
       <PageHeader
@@ -155,15 +252,21 @@ export default function HodAdvisorsPage() {
         title="Advisors"
         description="Create department advisors and assign them to supervise classrooms."
         actions={
-          <Button
-            onClick={() => {
-              setCreateError(null);
-              setShowCreateModal(true);
-            }}
-          >
-            <Plus style={{ width: 14, height: 14 }} />
-            New Advisor
-          </Button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Button variant="secondary" onClick={openPromoteModal}>
+              <UserPlus style={{ width: 14, height: 14 }} />
+              Promote Staff
+            </Button>
+            <Button
+              onClick={() => {
+                setCreateError(null);
+                setShowCreateModal(true);
+              }}
+            >
+              <Plus style={{ width: 14, height: 14 }} />
+              New Advisor
+            </Button>
+          </div>
         }
       />
 
@@ -252,15 +355,36 @@ export default function HodAdvisorsPage() {
                             {a.firstName[0]}
                             {a.lastName[0]}
                           </div>
-                          <span className="nd-cell-primary">
-                            {a.firstName} {a.lastName}
-                          </span>
+                          <div>
+                            <span className="nd-cell-primary">
+                              {a.firstName} {a.lastName}
+                            </span>
+                            {a.staffProfile && (
+                              <div style={{ marginTop: 3 }}>
+                                <span
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    padding: "1px 7px",
+                                    borderRadius: 999,
+                                    fontSize: 10,
+                                    fontWeight: 600,
+                                    background: "rgba(56, 189, 248, 0.14)",
+                                    border: "1px solid rgba(56, 189, 248, 0.28)",
+                                    color: "#7dd3fc",
+                                  }}
+                                >
+                                  Teaching · {a.staffProfile.employeeCode}
+                                </span>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </td>
                       <td className="nd-cell-secondary" style={{ fontFamily: "monospace", fontSize: 12.5 }}>{a.email}</td>
                       <td>
                         {assignedClass ? (
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#1d4ed8" }}>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#7dd3fc" }}>
                             <GraduationCap style={{ width: 14, height: 14 }} />
                             {assignedClass.name} (Sem {assignedClass.semester}-{assignedClass.section})
                           </span>
@@ -295,13 +419,7 @@ export default function HodAdvisorsPage() {
                           <Button
                             variant="secondary"
                             size="sm"
-                            onClick={() => {
-                              setEditingAdvisor(a);
-                              setEditFirstName(a.firstName);
-                              setEditLastName(a.lastName);
-                              setEditEmail(a.email);
-                              setEditError(null);
-                            }}
+                            onClick={() => openEditModal(a)}
                           >
                             Edit
                           </Button>
@@ -489,6 +607,159 @@ export default function HodAdvisorsPage() {
               autoComplete="email"
             />
           </form>
+
+          <div
+            style={{
+              marginTop: 18,
+              paddingTop: 16,
+              borderTop: "1px solid rgba(255, 255, 255, 0.1)",
+              display: "flex",
+              flexDirection: "column",
+              gap: 10,
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "#fff" }}>
+                Change Advisor to Existing Staff
+              </div>
+              <p style={{ fontSize: 12, color: "rgba(255,255,255,0.58)", margin: "3px 0 0" }}>
+                {editingAdvisor.advisorProfile?.classroom
+                  ? `Promote a staff member to take over ${editingAdvisor.advisorProfile.classroom.name} (Sem ${editingAdvisor.advisorProfile.classroom.semester}-${editingAdvisor.advisorProfile.classroom.section}). Their teaching subjects stay intact.`
+                  : "Promote an existing department staff member to Advisor. Their teaching subjects stay intact."}
+              </p>
+            </div>
+            {candidatesLoading ? (
+              <span style={{ fontSize: 12, color: "rgba(255,255,255,0.55)" }}>
+                Loading department staff…
+              </span>
+            ) : staffCandidates.length === 0 ? (
+              <span style={{ fontSize: 12, color: "rgba(255,255,255,0.55)" }}>
+                No active staff members available to switch to.
+              </span>
+            ) : (
+              <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
+                <div style={{ flex: 1, minWidth: 200 }}>
+                  <Select
+                    label="Select Existing Staff"
+                    value={replaceStaffId}
+                    onChange={(e) => setReplaceStaffId(e.target.value)}
+                  >
+                    <option value="">Choose staff member…</option>
+                    {staffCandidates.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.user.firstName} {s.user.lastName} ({s.employeeCode} · {s.designation})
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleReplaceWithStaff}
+                  disabled={!replaceStaffId || replaceSubmitting || editSubmitting}
+                >
+                  {replaceSubmitting && <ButtonSpinner />}
+                  {replaceSubmitting ? "Switching…" : "Switch Advisor"}
+                </Button>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {showPromoteModal && (
+        <Modal
+          title="Promote Existing Staff to Advisor"
+          description="Turn an existing department staff member into an Advisor without creating a second login."
+          onClose={() => setShowPromoteModal(false)}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setShowPromoteModal(false)}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                form="promote-staff-form"
+                disabled={promoteSubmitting || candidatesLoading || staffCandidates.length === 0}
+              >
+                {promoteSubmitting && <ButtonSpinner />}
+                Promote to Advisor
+              </Button>
+            </>
+          }
+        >
+          {promoteError && (
+            <div className="nd-alert nd-alert-error" role="alert" style={{ marginBottom: 14 }}>
+              <span>{promoteError}</span>
+            </div>
+          )}
+
+          <div
+            style={{
+              padding: "11px 13px",
+              borderRadius: 14,
+              background: "rgba(56, 189, 248, 0.1)",
+              border: "1px solid rgba(56, 189, 248, 0.24)",
+              fontSize: 12.5,
+              color: "rgba(255,255,255,0.84)",
+              marginBottom: 14,
+            }}
+          >
+            Their existing Staff profile and subject assignments stay intact. After promotion, they
+            get both <strong>Advisor</strong> and <strong>Teaching</strong> sections in a single
+            login on their next sign-in.
+          </div>
+
+          {candidatesLoading ? (
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.65)", margin: 0 }}>
+              Loading active staff in your department…
+            </p>
+          ) : staffCandidates.length === 0 ? (
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.65)", margin: 0 }}>
+              No eligible staff members found in your department (all active staff are already
+              Advisors or none exist yet).
+            </p>
+          ) : (
+            <form
+              id="promote-staff-form"
+              onSubmit={handlePromoteSubmit}
+              style={{ display: "flex", flexDirection: "column", gap: 14 }}
+            >
+              <Select
+                label="Select Staff Member"
+                required
+                value={promoteStaffId}
+                onChange={(e) => setPromoteStaffId(e.target.value)}
+              >
+                <option value="">Choose a staff member…</option>
+                {staffCandidates.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.user.firstName} {s.user.lastName} ({s.employeeCode} · {s.designation} ·{" "}
+                    {s._count.subjectStaff} subj)
+                  </option>
+                ))}
+              </Select>
+
+              <Select
+                label="Assign Classroom (Optional)"
+                value={promoteClassroomId}
+                onChange={(e) => setPromoteClassroomId(e.target.value)}
+              >
+                <option value="">Assign later</option>
+                {classrooms.map((c) => {
+                  const taken = Boolean(c.advisor);
+                  return (
+                    <option key={c.id} value={c.id} disabled={taken}>
+                      {c.name} (Sem {c.semester}-{c.section})
+                      {taken
+                        ? ` — Assigned to ${c.advisor?.user.firstName ?? "another advisor"}`
+                        : ""}
+                    </option>
+                  );
+                })}
+              </Select>
+            </form>
+          )}
         </Modal>
       )}
     </div>

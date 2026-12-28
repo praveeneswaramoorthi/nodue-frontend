@@ -14,6 +14,21 @@ interface RequestOptions extends RequestInit {
    * another refresh. Bounds every call chain to at most one refresh attempt.
    */
   _refreshAttempted?: boolean;
+  /**
+   * Skip the short-lived L1 GET cache and always hit the network.
+   */
+  skipCache?: boolean;
+}
+
+// Fast L1 GET cache + in-flight request deduplication.
+// Eliminates redundant StrictMode double-fetches and makes tab switching instant.
+// Any mutating call (POST/PATCH/PUT/DELETE) clears cached GET entries immediately.
+const GET_CACHE_TTL_MS = 12_000;
+const getResponseCache = new Map<string, { expiresAt: number; data: unknown }>();
+const inflightGets = new Map<string, Promise<unknown>>();
+
+export function clearApiCache(): void {
+  getResponseCache.clear();
 }
 
 export class ApiError extends Error {
@@ -79,7 +94,29 @@ const refreshSession = async (): Promise<void> => {
 };
 
 export async function apiClient<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const url = `${BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  const method = (options.method || "GET").toUpperCase();
+  const normalizedEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  const url = `${BASE_URL}${normalizedEndpoint}`;
+  const cacheable =
+    method === "GET" &&
+    !options.skipCache &&
+    !normalizedEndpoint.startsWith("/auth/") &&
+    typeof window !== "undefined";
+
+  if (method !== "GET") {
+    getResponseCache.clear();
+  }
+
+  if (cacheable) {
+    const cached = getResponseCache.get(normalizedEndpoint);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    const existing = inflightGets.get(normalizedEndpoint);
+    if (existing) {
+      return existing as Promise<T>;
+    }
+  }
 
   const hasBody = !!options.data || !!options.body;
 
@@ -116,56 +153,73 @@ export async function apiClient<T>(endpoint: string, options: RequestOptions = {
     body: options.data ? JSON.stringify(options.data) : options.body,
   };
 
-  try {
-    const response = await fetch(url, config);
+  const execute = (async (): Promise<T> => {
+    try {
+      const response = await fetch(url, config);
 
-    // If 401 Unauthorized, attempt exactly one silent refresh per call chain,
-    // then surface the error. Never refresh-then-retry-then-refresh again:
-    // a retry that still 401s means the session is unrecoverable (revoked,
-    // deactivated, or logged out) and must go to /login, not loop.
-    if (
-      response.status === 401 &&
-      !endpoint.includes("/auth/login") &&
-      !endpoint.includes("/auth/refresh") &&
-      !options._refreshAttempted &&
-      !options.skipRefresh
-    ) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        }).then(() => apiClient<T>(endpoint, { ...options, _refreshAttempted: true }));
+      // If 401 Unauthorized, attempt exactly one silent refresh per call chain,
+      // then surface the error. Never refresh-then-retry-then-refresh again:
+      // a retry that still 401s means the session is unrecoverable (revoked,
+      // deactivated, or logged out) and must go to /login, not loop.
+      if (
+        response.status === 401 &&
+        !endpoint.includes("/auth/login") &&
+        !endpoint.includes("/auth/refresh") &&
+        !options._refreshAttempted &&
+        !options.skipRefresh
+      ) {
+        if (isRefreshing) {
+          return new Promise((resolve, reject) => {
+            failedQueue.push({ resolve, reject });
+          }).then(() => apiClient<T>(endpoint, { ...options, _refreshAttempted: true }));
+        }
+
+        isRefreshing = true;
+        try {
+          await refreshSession();
+          processQueue(null);
+          return apiClient<T>(endpoint, { ...options, _refreshAttempted: true });
+        } catch (refreshErr) {
+          processQueue(refreshErr as Error);
+          throw refreshErr;
+        } finally {
+          isRefreshing = false;
+        }
       }
 
-      isRefreshing = true;
-      try {
-        await refreshSession();
-        processQueue(null);
-        return apiClient<T>(endpoint, { ...options, _refreshAttempted: true });
-      } catch (refreshErr) {
-        processQueue(refreshErr as Error);
-        throw refreshErr;
-      } finally {
-        isRefreshing = false;
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : ({} as T);
+
+      if (!response.ok) {
+        throw new ApiError(
+          data.error?.message || "An unexpected error occurred",
+          response.status,
+          data.error?.code || "API_ERROR",
+          data.error?.details
+        );
       }
-    }
 
-    const text = await response.text();
-    const data = text ? JSON.parse(text) : ({} as T);
+      if (cacheable) {
+        if (getResponseCache.size > 200) getResponseCache.clear();
+        getResponseCache.set(normalizedEndpoint, {
+          expiresAt: Date.now() + GET_CACHE_TTL_MS,
+          data,
+        });
+      }
 
-    if (!response.ok) {
-      throw new ApiError(
-        data.error?.message || "An unexpected error occurred",
-        response.status,
-        data.error?.code || "API_ERROR",
-        data.error?.details
-      );
+      return data as T;
+    } catch (err) {
+      if (err instanceof ApiError) {
+        throw err;
+      }
+      throw new ApiError((err as Error).message || "Network error", 500, "NETWORK_ERROR");
     }
+  })();
 
-    return data as T;
-  } catch (err) {
-    if (err instanceof ApiError) {
-      throw err;
-    }
-    throw new ApiError((err as Error).message || "Network error", 500, "NETWORK_ERROR");
+  if (cacheable) {
+    inflightGets.set(normalizedEndpoint, execute);
+    execute.finally(() => inflightGets.delete(normalizedEndpoint));
   }
+
+  return execute;
 }

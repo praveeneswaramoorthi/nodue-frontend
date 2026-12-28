@@ -67,6 +67,25 @@ export interface AdvisorUser {
       section: string;
     } | null;
   } | null;
+  staffProfile?: {
+    id: string;
+    employeeCode: string;
+    designation: string;
+    _count?: { subjectStaff: number };
+  } | null;
+}
+
+export interface StaffCandidate {
+  id: string;
+  employeeCode: string;
+  designation: string;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  _count: { subjectStaff: number };
 }
 
 export interface HodAuditLog {
@@ -217,6 +236,25 @@ export async function createAdvisor(payload: CreateAdvisorPayload): Promise<Advi
     method: "POST",
     data: payload,
   });
+  return res.data;
+}
+
+export async function getHodStaffCandidates(): Promise<StaffCandidate[]> {
+  const res = await apiClient<{ success: boolean; data: StaffCandidate[] }>(
+    "/hod/advisors/staff-candidates"
+  );
+  return res.data;
+}
+
+export async function promoteStaffToAdvisor(payload: {
+  staffId: string;
+  classroomId?: string | null;
+  replaceAdvisorId?: string | null;
+}): Promise<AdvisorUser> {
+  const res = await apiClient<{ success: boolean; data: AdvisorUser }>(
+    "/hod/advisors/promote-staff",
+    { method: "POST", data: payload }
+  );
   return res.data;
 }
 
