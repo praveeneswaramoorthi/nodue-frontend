@@ -107,19 +107,19 @@ const toneClass: Record<string, string> = {
 };
 
 const iconBg: Record<string, string> = {
-  success: "#dcfce7",
-  warning: "#fef3c7",
-  danger: "#fee2e2",
-  info: "#dbeafe",
-  neutral: "#f1f5f9",
+  success: "rgba(16, 185, 129, 0.16)",
+  warning: "rgba(245, 158, 11, 0.16)",
+  danger: "rgba(239, 68, 68, 0.16)",
+  info: "rgba(56, 189, 248, 0.16)",
+  neutral: "rgba(255, 255, 255, 0.1)",
 };
 
 const iconColor: Record<string, string> = {
-  success: "#16a34a",
-  warning: "#b45309",
-  danger: "#dc2626",
-  info: "#1d4ed8",
-  neutral: "#64748b",
+  success: "#6ee7b7",
+  warning: "#fcd34d",
+  danger: "#fca5a5",
+  info: "#7dd3fc",
+  neutral: "rgba(255, 255, 255, 0.72)",
 };
 
 export function ActivityList({ items, emptyText = "No recent activity." }: { items: ActivityItem[]; emptyText?: string }) {

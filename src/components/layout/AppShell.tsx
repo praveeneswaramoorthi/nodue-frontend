@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap, LogOut, Menu, X } from "lucide-react";
+import { Bell, GraduationCap, LogOut, Menu, Search, X } from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/context/auth-context";
 import { Role } from "@/types/auth";
@@ -79,121 +79,244 @@ export default function AppShell({
 
   return (
     <ProtectedRoute allowedRoles={allowedRoles}>
-      <div className="nd-shell">
+      <div
+        className="relative flex min-h-screen w-full overflow-x-clip text-white"
+        style={{
+          background:
+            "radial-gradient(circle at 8% 8%, rgba(180, 83, 42, 0.42) 0%, transparent 40%), radial-gradient(circle at 92% 20%, rgba(31, 95, 115, 0.45) 0%, transparent 42%), radial-gradient(circle at 25% 88%, rgba(16, 62, 74, 0.52) 0%, transparent 46%), radial-gradient(circle at 82% 85%, rgba(30, 58, 52, 0.48) 0%, transparent 44%), #0a1015",
+          backgroundAttachment: "fixed",
+        }}
+      >
         {sidebarOpen && (
           <div
-            className="nd-sidebar-backdrop"
+            className="fixed inset-0 z-30 bg-slate-900/20 backdrop-blur-[2px] lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
         )}
 
-        <aside className={`nd-sidebar${sidebarOpen ? " nd-sidebar--open" : ""}`} aria-label="Primary navigation">
-          <div className="nd-brand">
-            <div className="nd-brand-icon">
-              <GraduationCap style={{ width: 20, height: 20 }} />
+        {/* Frosted Glass Left Sidebar */}
+        <aside
+          className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[256px] shrink-0 flex flex-col border-r border-white/15 bg-black/25 transition-transform duration-200 ${
+            sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          }`}
+          style={{
+            backdropFilter: "blur(18px) saturate(140%)",
+            WebkitBackdropFilter: "blur(18px) saturate(140%)",
+            boxShadow: "4px 0 32px rgba(0, 0, 0, 0.35), inset -1px 0 0 rgba(255, 255, 255, 0.12)",
+          }}
+          aria-label="Primary navigation"
+        >
+          {/* Brand Header */}
+          <div className="flex items-center gap-3 px-5 py-5 border-b border-sky-100/80">
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-[0_6px_16px_rgba(2,132,199,0.28)] border border-white/40 flex items-center justify-center shrink-0">
+              <GraduationCap className="h-5 w-5" />
             </div>
-            <div>
-              <div className="nd-brand-name">VCET</div>
-              <div className="nd-brand-sub">Vcet No Due Clearance Portal</div>
+            <div className="min-w-0">
+              <div className="text-[19px] font-bold tracking-tight text-white leading-none font-serif">
+                VCET
+              </div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-white/60 mt-1 truncate">
+                No Due Clearance Portal
+              </div>
             </div>
             <button
-              className="nd-icon-btn nd-sidebar-close"
+              className="ml-auto lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white/70 hover:text-slate-900"
               onClick={() => setSidebarOpen(false)}
               aria-label="Close navigation menu"
-              style={{ marginLeft: "auto" }}
             >
-              <X style={{ width: 18, height: 18 }} />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
-          <nav className="nd-nav" id="nd-primary-nav">
-            <div className="nd-nav-section">{workspace}</div>
-            {nav.map((item) => {
-              const isActive = item.exact
-                ? pathname === item.href
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`nd-nav-link${isActive ? " nd-nav-link--active" : ""}`}
-                >
-                  <Icon className="nd-nav-icon" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+          {/* Navigation Links */}
+          <nav className="flex-1 overflow-y-auto px-3 py-2" id="nd-primary-nav">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3 px-2.5 mt-5">
+              {workspace}
+            </div>
+            <div className="flex flex-col gap-1">
+              {nav.map((item) => {
+                const isActive = item.exact
+                  ? pathname === item.href
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-all ${
+                      isActive
+                        ? "bg-white/15 border border-white/25 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+                        : "border border-transparent text-white/70 font-medium hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    {isActive && (
+                      <span
+                        className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full bg-white"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon
+                      className={`h-[17px] w-[17px] shrink-0 ${
+                        isActive ? "text-white" : "text-white/55"
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </nav>
 
-          <div className="nd-sidebar-footer">
-            <div className="nd-user-chip">
+          {/* Bottom User Card */}
+          <div className="p-3.5 border-t border-white/10">
+            <div className="flex items-center gap-2.5 rounded-2xl bg-white/10 border border-white/15 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
               <Link
                 href="/profile"
-                style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1, textDecoration: "none", color: "inherit" }}
+                className="flex items-center gap-2.5 min-w-0 flex-1 no-underline"
                 title="Manage Profile & Security"
               >
-                <div className="nd-avatar" aria-hidden="true">{initials}</div>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div className="nd-user-name">
+                <div
+                  className="h-9 w-9 rounded-full bg-white/15 border border-white/25 text-white text-xs font-bold flex items-center justify-center shrink-0"
+                  aria-hidden="true"
+                >
+                  {initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] font-semibold text-white truncate leading-tight">
                     {user ? `${user.firstName} ${user.lastName}` : "—"}
                   </div>
-                  <div className="nd-user-role">{user?.role ?? tagline}</div>
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-white/60 mt-0.5 truncate">
+                    {user?.role ?? tagline}
+                  </div>
                 </div>
               </Link>
               <button
-                className="nd-icon-btn"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-white/80 bg-white/10 hover:bg-white/20 border border-white/15 transition-colors shrink-0 cursor-pointer"
                 onClick={() => logout()}
                 title="Sign out"
                 aria-label="Sign out"
               >
-                <LogOut style={{ width: 16, height: 16 }} />
+                <LogOut className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
         </aside>
 
-        <div className="nd-main">
-          <header className="nd-topbar">
-            <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-              <button
-                className="nd-icon-btn nd-menu-btn"
-                onClick={() => setSidebarOpen((v) => !v)}
-                aria-label="Open navigation menu"
-                aria-expanded={sidebarOpen}
-                aria-controls="nd-primary-nav"
-              >
-                <Menu style={{ width: 18, height: 18 }} />
-              </button>
-              <span className="nd-topbar-title">
-                NDCP
-                {crumbs.map((c, i) => (
-                  <span key={i}>
-                    {"  /  "}
-                    {formatCrumb(c)}
-                  </span>
-                ))}
-              </span>
-            </div>
-            <Link
-              href="/profile"
-              className="nd-topbar-actions"
-              style={{ textDecoration: "none", color: "inherit" }}
-              title="Manage Profile & Security"
+        {/* Main Column */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          {/* Floating Frosted Glass Top Navbar */}
+          <div className="sticky top-0 z-20 px-4 sm:px-6 lg:px-8 pt-4">
+            <header
+              className="h-14 rounded-2xl bg-white/10 border border-white/15 px-4 sm:px-5 flex items-center justify-between gap-3"
+              style={{
+                backdropFilter: "blur(16px) saturate(140%)",
+                WebkitBackdropFilter: "blur(16px) saturate(140%)",
+                boxShadow:
+                  "0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
+              }}
             >
-              <div className="nd-avatar" aria-hidden="true">{initials}</div>
-              <div className="hidden sm:block" style={{ lineHeight: 1.25 }}>
-                <div className="nd-user-name">
-                  {user ? `${user.firstName} ${user.lastName}` : "—"}
-                </div>
-                <div className="nd-user-role">{user?.role ?? ""}</div>
+              {/* Left Breadcrumbs */}
+              <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-600 hover:bg-white/80"
+                  onClick={() => setSidebarOpen((v) => !v)}
+                  aria-label="Open navigation menu"
+                  aria-expanded={sidebarOpen}
+                  aria-controls="nd-primary-nav"
+                >
+                  <Menu className="h-4 w-4" />
+                </button>
+                <nav
+                  className="flex items-center gap-1.5 text-[13px] text-white/60 truncate"
+                  aria-label="Breadcrumb"
+                >
+                  {crumbs.length > 0 ? (
+                    crumbs.map((c, i) => {
+                      const isLast = i === crumbs.length - 1;
+                      return (
+                        <React.Fragment key={i}>
+                          {i > 0 && <span className="text-white/30">/</span>}
+                          <span
+                            className={
+                              isLast
+                                ? "text-white font-semibold truncate"
+                                : "text-white/60 truncate"
+                            }
+                          >
+                            {formatCrumb(c)}
+                          </span>
+                        </React.Fragment>
+                      );
+                    })
+                  ) : (
+                    <span className="text-white font-semibold">{workspace}</span>
+                  )}
+                  {crumbs.length === 1 && (
+                    <>
+                      <span className="text-white/30">/</span>
+                      <span className="text-white font-semibold">Dashboard</span>
+                    </>
+                  )}
+                </nav>
               </div>
-            </Link>
-          </header>
 
-          <main className="nd-content">{children}</main>
+              {/* Right Utilities */}
+              <div className="flex items-center gap-2.5 shrink-0">
+                <div className="hidden md:flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1.5 text-white/60 w-44 lg:w-52">
+                  <Search className="h-3.5 w-3.5 text-white/60 shrink-0" />
+                  <input
+                    type="search"
+                    placeholder="Search records..."
+                    aria-label="Search records"
+                    className="w-full bg-transparent text-xs text-white placeholder:text-white/45 outline-none"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Notifications"
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 border border-white/15 text-white/80 hover:bg-white/20 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Bell className="h-4 w-4" />
+                  <span
+                    className="absolute top-2 right-2 h-2 w-2 rounded-full bg-sky-400 ring-2 ring-slate-900"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <span className="hidden xl:inline-flex items-center rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-semibold text-white/85 whitespace-nowrap">
+                  {user?.department?.code ? `AY 2023–2027 | ${user.department.code}` : "VCET Portal"}
+                </span>
+
+                <Link
+                  href="/profile"
+                  className="flex items-center gap-2 rounded-full bg-white/10 border border-white/15 p-1 sm:pl-1 sm:pr-3 sm:py-1 hover:bg-white/15 transition-colors no-underline shrink-0"
+                  title="Manage Profile & Security"
+                >
+                  <div
+                    className="h-7 w-7 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold flex items-center justify-center shrink-0"
+                    aria-hidden="true"
+                  >
+                    {initials}
+                  </div>
+                  <div className="hidden sm:block leading-tight">
+                    <div className="text-[12px] font-semibold text-white">
+                      {user ? `${user.firstName} ${user.lastName}` : "—"}
+                    </div>
+                    <div className="text-[9.5px] font-semibold uppercase tracking-wider text-white/60">
+                      {user?.role ?? ""}
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            </header>
+          </div>
+
+          <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 min-w-0">
+            {children}
+          </main>
         </div>
       </div>
     </ProtectedRoute>

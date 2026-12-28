@@ -141,7 +141,7 @@ export default function AdvisorDashboardPage() {
               </span>
             </div>
             <div style={{ marginTop: 12 }}>
-              <Link href="/advisor/fees" style={{ fontSize: 13, fontWeight: 600, color: "#1d4ed8", textDecoration: "none" }}>
+              <Link href="/advisor/fees" style={{ fontSize: 13, fontWeight: 600, color: "#7dd3fc", textDecoration: "none" }}>
                 Verify fees
               </Link>
             </div>
@@ -152,7 +152,7 @@ export default function AdvisorDashboardPage() {
           title="Recent activity"
           description="Latest events in your department."
           actions={
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 600, color: "#1d4ed8" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 600, color: "#7dd3fc" }}>
               <Users style={{ width: 14, height: 14 }} /> Classroom scope
             </span>
           }
@@ -185,25 +185,26 @@ export default function AdvisorDashboardPage() {
                 justifyContent: "space-between",
                 padding: "14px 16px",
                 width: "100%",
-                background: "#f0f9ff",
+                background: "rgba(56, 189, 248, 0.12)",
                 textAlign: "left",
-                borderColor: "#bae6fd",
+                borderColor: "rgba(125, 211, 252, 0.28)",
+                backdropFilter: "blur(16px)",
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <FileText style={{ width: 20, height: 20, color: "#1d4ed8" }} />
+                <FileText style={{ width: 20, height: 20, color: "#7dd3fc" }} />
                 <div>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--nd-navy)" }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: "#ffffff" }}>
                     {exportingClearancePdf ? "Generating PDF…" : "Clearance Report (PDF)"}
                   </div>
-                  <div style={{ fontSize: 12, color: "var(--nd-muted)" }}>
+                  <div style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.62)" }}>
                     Branded, printable PDF with per-student status indicators
                   </div>
                 </div>
               </div>
               {exportingClearancePdf
-                ? <Loader2 style={{ width: 16, height: 16, color: "#1d4ed8", animation: "spin 1s linear infinite" }} />
-                : <Download style={{ width: 16, height: 16, color: "#1d4ed8" }} />}
+                ? <Loader2 style={{ width: 16, height: 16, color: "#7dd3fc", animation: "spin 1s linear infinite" }} />
+                : <Download style={{ width: 16, height: 16, color: "#7dd3fc" }} />}
             </button>
           </div>
         </Card>
@@ -226,10 +227,10 @@ export default function AdvisorDashboardPage() {
               style={{ padding: 16, textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}
             >
               <span>
-                <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: "#0f172a" }}>{l.label}</span>
-                <span style={{ display: "block", fontSize: 12.5, color: "#64748b" }}>{l.desc}</span>
+                <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: "#ffffff" }}>{l.label}</span>
+                <span style={{ display: "block", fontSize: 12.5, color: "rgba(255, 255, 255, 0.6)" }}>{l.desc}</span>
               </span>
-              <ArrowRight style={{ width: 16, height: 16, color: "#94a3b8" }} />
+              <ArrowRight style={{ width: 16, height: 16, color: "rgba(255, 255, 255, 0.45)" }} />
             </Link>
           ))}
         </div>
