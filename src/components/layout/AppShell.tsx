@@ -121,7 +121,7 @@ export default function AppShell({
               </div>
             </div>
             <button
-              className="ml-auto lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white/70 hover:text-slate-900"
+              className="ml-auto lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 border border-white/15 text-white/90 hover:bg-white/20 hover:text-white transition-colors"
               onClick={() => setSidebarOpen(false)}
               aria-label="Close navigation menu"
             >
@@ -220,7 +220,7 @@ export default function AppShell({
               {/* Left Breadcrumbs */}
               <div className="flex items-center gap-2.5 min-w-0">
                 <button
-                  className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-600 hover:bg-white/80"
+                  className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 transition-colors shrink-0"
                   onClick={() => setSidebarOpen((v) => !v)}
                   aria-label="Open navigation menu"
                   aria-expanded={sidebarOpen}
